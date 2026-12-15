@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.venv*/
+.pytest_cache/
+*.egg-info/
+runs/
+output/
+evaluations/
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.jsonl.part-*
+
+
+# Keep GitHub Pages project-page assets
+!docs/**/*.mp4
+!docs/**/*.png
+!docs/**/*.jpg
+!docs/**/*.jpeg
