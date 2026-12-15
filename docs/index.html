@@ -1,503 +1,741 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VRef-STG: Precise Spatio-Temporal Grounding with Visual Reference</title>
-  <meta name="description" content="VRef-STG introduces visual reference-based spatio-temporal grounding: a reference image identifies the entity and a textual query specifies the event.">
+  <meta name="description" content="Find a specific person or object in a video using a reference image and an event query. Explore the VRef-STG demos, models, benchmarks and interactive OmniCompass-VL results.">
   <meta property="og:title" content="VRef-STG: Precise Spatio-Temporal Grounding with Visual Reference">
-  <meta property="og:description" content="Visual Reference-based Spatio-Temporal Grounding with VRef-STG-55K, VRef-STG-Bench, and VRef-STG-9B.">
-  <meta property="og:image" content="static/images/figure1-teaser.jpg">
+  <meta property="og:description" content="Visual reference-based spatio-temporal grounding from PolyU Visual Computing Lab and OPPO Research Institute.">
+  <meta property="og:image" content="https://polyu-vclab.github.io/VRef-STG/static/images/figure1-teaser.jpg">
   <link rel="icon" href="static/images/logo-vc.png">
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="static/css/index.css?v=20261206e">
   <style>
-    /* Critical layout inlined so Table 2 and reference images still render if a cached stylesheet is stale. */
-    .case-media {
-      display: grid;
-      grid-template-columns: 10.5rem minmax(0, 1fr);
-      gap: 1rem;
-      align-items: start;
-      margin-top: 0.9rem;
-    }
-    .ref-image {
-      margin: 0;
-      width: 10.5rem;
-      max-width: 10.5rem;
-      background: #f7f9fc;
-      border: 1px solid #e6e9ef;
-      border-radius: 10px;
-      padding: 0.45rem;
-      text-align: center;
-    }
-    .ref-image img {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      height: auto;
-      max-height: 18rem;
-      border-radius: 6px;
-      object-fit: contain;
-      object-position: center top;
-      background: #fff;
-    }
-    .ref-image figcaption {
-      margin-top: 0.4rem;
-      color: #5b6472;
-      font-size: 0.78rem;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-    }
-    .table-wrap {
-      overflow-x: auto;
-      background: #fff;
-      border: 1px solid #e6e9ef;
-      border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
-      padding: 0.85rem 0.75rem 0.5rem;
-    }
-    .bench-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-      line-height: 1.4;
-    }
-    .bench-table caption {
-      caption-side: top;
-      text-align: left;
-      color: #4a4a4a;
-      font-size: 0.92rem;
-      line-height: 1.55;
-      padding: 0 0.35rem 0.85rem;
-    }
-    .bench-table th,
-    .bench-table td {
-      padding: 0.38rem 0.45rem;
-      text-align: right;
-      white-space: nowrap;
-      border-bottom: 1px solid #eef1f5;
-    }
-    .bench-table thead th {
-      text-align: center;
-      font-weight: 600;
-      background: #f7f9fc;
-      border-bottom: 1px solid #d7dde6;
-    }
-    .bench-table .col-model,
-    .bench-table td.col-model,
-    .bench-table th.col-model {
-      text-align: left;
-      white-space: normal;
-      min-width: 11rem;
-    }
-    .bench-table .group-row th {
-      text-align: left;
-      background: #f3f6fa;
-      font-style: italic;
-      font-weight: 600;
-      color: #445063;
-      padding-top: 0.55rem;
-      padding-bottom: 0.55rem;
-    }
-    .bench-table tbody tr.ours { background: #eef6ff; }
-    .bench-table tbody tr.ours td { border-bottom-color: #d7e6f7; }
-    @media screen and (max-width: 768px) {
-      .case-media { grid-template-columns: 1fr; }
-      .ref-image { width: 12rem; max-width: 12rem; margin: 0 auto; }
-    }
+/* VRef-STG · project page */
+:root {
+  --ink: #171c24; --muted: #555f6d; --fine: #69717b; --line: #dfe3e7;
+  --accent: #ae1836; --red: #ce2546; --tint: #fcf0f2; --sea: #097574;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --serif: Georgia, "Times New Roman", serif;
+  --gutter: clamp(22px, 5vw, 88px);
+}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth;scroll-padding-top:76px}
+body {margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:white;-webkit-font-smoothing:antialiased}
+a {color:inherit;text-decoration:none}
+button,select,input {font:inherit;color:inherit;cursor:pointer}
+button {border:0;padding:0;background:none}
+summary {list-style:none;cursor:pointer}
+summary::-webkit-details-marker {display:none}
+h1,h2,h3,figure,p,dd,dl,pre {margin:0}
+h1,h2,h3 {text-wrap:balance;line-height:1.08}
+img,video {display:block;max-width:100%;height:auto}
+:focus-visible {outline:3px solid #1d79ac;outline-offset:4px}
+::selection {background:#ffe2e8;color:#72162b}
+[hidden] {display:none!important}
+.sr,.skip:not(:focus),.symbols {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus {position:fixed;z-index:20;top:8px;left:20px;background:white}
+.wrap {width:min(1180px,100% - 2 * var(--gutter));margin-inline:auto}
+.ico {flex:none;width:1.18em;height:1.18em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.i-out {width:.91em;height:.91em}
+.mast {position:sticky;top:0;z-index:9;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+.read-progress {position:absolute;inset:auto 0 -1px;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.bar,.brand,nav,nav a,.source,.button,.resources a,.upcoming,.quick,.eyebrow,.jump,.copy {display:flex;align-items:center}
+.bar {height:76px;gap:clamp(24px,3vw,60px)}
+.brand {gap:16px;margin-right:auto}
+.brand img:first-child {width:185px}
+.brand img+img {height:42px;width:auto}
+nav {height:100%;gap:clamp(17px,2.3vw,36px)}
+nav a,.source {font-weight:550;font-size:14px;gap:6px}
+nav a {height:100%;color:#48515b;position:relative}
+nav a:after {content:"";position:absolute;bottom:-1px;height:2px;width:100%;background:var(--accent);transform:scaleX(0);transition:transform .24s}
+nav a[aria-current]:after,nav a:hover:after {transform:scaleX(1)}
+nav a:hover,nav a[aria-current],.resources a:hover,footer a:hover,.jump:hover {color:var(--accent)}
+nav .ico {color:var(--accent);height:15px;width:15px}
+.source {gap:9px;border:1px solid #d6dade;border-radius:30px;padding:8px 16px}
+.source:hover {background:var(--ink);border-color:var(--ink);color:white}
+.i-git {width:18px;height:18px}
+#menu {display:none}
 
-    /* Playhead: keep visible even if a cached stylesheet still has the old stuck ::before tick. */
-    .tl-track::before { content: none !important; display: none !important; }
-    .tl-track { cursor: pointer; }
-    .tl-playhead {
-      position: absolute;
-      top: -5px;
-      bottom: -5px;
-      width: 2px;
-      margin-left: -1px;
-      background: #111827;
-      border-radius: 1px;
-      z-index: 2;
-      pointer-events: none;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
-    }
-    .tl-playhead::before {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: -3px;
-      width: 8px;
-      height: 8px;
-      margin-left: -4px;
-      background: #111827;
-      border-radius: 50%;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
-    }
+/* Project title and paired video preview */
+.cover {background:radial-gradient(ellipse at 87% 20%,#f2f5fa 0,transparent 55%),linear-gradient(180deg,#fff,#fafbfc 92%,#fff)}
+.lead {position:relative;display:grid;grid-template-columns:1.01fr 1.08fr;gap:clamp(32px,5vw,76px);align-items:center;padding-block:clamp(64px,6vw,92px) clamp(48px,5.3vw,84px)}
+.eyebrow,.mono,.kicker,.ref-print span {font:600 12px/1.35 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.eyebrow {gap:12px}
+.eyebrow i {background:var(--accent);width:24px;height:2px}
+.eyebrow span {color:#b0a7aa}
+.wordmark {display:block;letter-spacing:-.077em;font-size:clamp(76px,7.8vw,107px);margin:22px 0 16px;line-height:1.04;font-weight:700}
+.wordmark span {color:var(--accent)}
+.subtitle {display:block;font-size:clamp(25px,2.25vw,34px);line-height:1.18;letter-spacing:-.043em;font-weight:580;text-wrap:pretty;max-width:18.5em}
+.authors {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 15px;font-size:clamp(15px,1.26vw,17px);font-weight:550;letter-spacing:-.015em;margin-top:27px}
+sup {color:var(--accent);font-size:.67em;font-weight:550;line-height:0}
+.authors sup {margin-left:2px}
+.affils,.credits {display:flex;flex-wrap:wrap;color:var(--muted);gap:2px 15px}
+.affils {font-size:14px;margin-top:11px}
+.affils span {white-space:nowrap}
+.credits {font-size:12px;margin-top:5px;gap:16px}
+.quick {margin-top:28px;gap:10px;flex-wrap:wrap}
+.button,.jump {justify-content:center;font-size:14px;font-weight:580;gap:9px;border-radius:28px;padding:10px 18px;min-height:44px;letter-spacing:-.01em}
+.button {background:white;box-shadow:inset 0 0 0 1px #d6dbe1;transition:color .18s,transform .22s,box-shadow .22s,background .22s}
+.button .i-plot {color:var(--accent)}
+.button .i-play {width:14px}
+.primary {background:var(--ink);color:#fff;box-shadow:none}
+.button:hover {transform:translateY(-2px);box-shadow:inset 0 0 0 1px #bec5cb,0 6px 18px #1c263211}
+.primary:hover {background:var(--accent);box-shadow:0 6px 18px #ae183633}
+.button:active,.jump:active {transform:scale(.98)}
+.preview {background:white;border-radius:21px;min-width:0;position:relative;box-shadow:0 2px 3px #182a4010,0 22px 60px -20px #20304742,0 0 0 1px #1524370c}
+.preview:before {content:"";position:absolute;inset:-26px -24px auto auto;width:38%;height:42%;background:radial-gradient(#a5adbd 1px,transparent 1.3px) 0 0/12px 12px;z-index:-1}
+.hero-copy,.preview {animation:enter .7s cubic-bezier(.2,.7,.2,1) both}
+.preview {animation-delay:.1s}
+.lead {isolation:isolate}
+.screen {position:relative;overflow:hidden;border-radius:21px 21px 0 0;background:#142535;aspect-ratio:16/9}
+.screen video {width:100%;height:100%;object-fit:cover}
+.preview figcaption {display:flex;align-items:center;gap:20px;padding:22px 26px 24px}
+.ref-print {padding:5px;background:white;border-radius:11px;position:relative;flex:0 0 21%;margin-top:-58px;box-shadow:0 3px 14px #131a2e24,0 0 0 1px #19233309;transform:rotate(-3deg)}
+.ref-print img {width:100%;border-radius:7px}
+.ref-print span {display:block;font-size:10px;line-height:1.2;text-align:center;padding:7px 0 2px}
+.question {color:#242a32;font-size:clamp(15px,1.31vw,19px);line-height:1.4;letter-spacing:-.02em;font-weight:500}
+.question span {display:block;margin-bottom:6px;font-size:11px}
+.transport {position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:flex-end;padding:54px 5% 16px 32%;gap:10px;color:white;font:11px/1 var(--mono);background:linear-gradient(transparent,#0c1828b3)}
+.transport button {flex:none;height:34px;width:34px;display:grid;place-items:center;border-radius:50%;background:#ffffff28;border:1px solid #ffffff6b}
+.transport .ico {height:14px;width:14px}
+.transport button:not(.playing) .i-pause,.transport button.playing .i-play {display:none}
+.transport input {width:100%;min-width:0;appearance:none;height:22px;margin:0;background:linear-gradient(to right,white var(--p,0%),#ffffff69 var(--p,0%)) center / 100% 3px no-repeat}
+.transport input::-webkit-slider-thumb {appearance:none;background:white;width:10px;height:10px;border-radius:50%}
+.transport input::-moz-range-thumb {background:white;width:10px;height:10px;border-radius:50%;border:none}
+.resources {display:flex;align-items:center;justify-content:space-around;gap:13px;border-block:1px solid var(--line);background:#ffffff88;padding:17px 0}
+.resources a,.upcoming {font-size:14px;gap:10px;font-weight:550;padding:9px 0}
+.resources a>.ico:first-child {color:var(--accent);width:19px;height:19px}
+.resources .i-out {transition:transform .2s;color:var(--fine)}
+.resources a:hover .i-out {transform:translate(2px,-2px);color:inherit}
+.upcoming {color:var(--fine)}
+.upcoming small {font-size:11px;font-weight:450;color:var(--fine);margin-left:-4px}
+
+/* Article */
+.chapter {padding-block:clamp(64px,7vw,100px)}
+.band {background:#f6f7f9;border-block:1px solid #eceef0}
+.kicker {margin-bottom:18px}
+h2 {font-weight:610;font-size:clamp(36px,4vw,56px);letter-spacing:-.055em}
+h2 em {font-family:var(--serif);font-weight:400;letter-spacing:-.044em;color:var(--accent)}
+h3 {font-size:clamp(22px,2.2vw,31px);font-weight:610;letter-spacing:-.04em;line-height:1.16}
+.split {display:grid;grid-template-columns:.85fr 1.35fr;gap:6%}
+.prose,.intro {color:#47505b;font-size:clamp(16px,1.34vw,19px);line-height:1.65;letter-spacing:-.01em}
+.prose strong,.intro strong {color:var(--ink);font-weight:600}
+details>summary {display:flex;align-items:center;gap:12px;font-weight:600;line-height:1.4}
+details>summary:after {content:"";height:8px;width:8px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+details[open]>summary:after {transform:translateY(2px) rotate(225deg)}
+details[open]>:not(summary) {animation:enter .3s ease-out}
+.prose details {margin-top:14px;font-size:16px}
+.prose summary {color:var(--accent);width:fit-content;padding:6px 0}
+.prose details p {margin-top:10px}
+.intro {max-width:845px;margin:18px 0 32px}
+.paper-figure {margin-top:42px}
+.paper-figure figcaption,.note {color:var(--muted);font-size:14px;line-height:1.55;margin-top:15px}
+.paper-figure figcaption {text-align:center}
+.paper-figure figcaption b {margin-right:8px;color:var(--accent)}
+.zoom {display:block;position:relative;cursor:zoom-in}
+.zoom img,.paper-figure>img {width:100%}
+.zoom .ico {position:absolute;right:0;bottom:0;width:36px;height:36px;padding:9px;border-radius:50%;background:white;box-shadow:0 1px 10px #1623341f;transition:transform .2s}
+.zoom:hover .ico {transform:scale(1.08);color:var(--accent)}
+#viewer {background:transparent;border:0;padding:0;max-width:100%;width:100%;max-height:100%;height:100%;margin:auto}
+#viewer::backdrop {background:#0d131fe8}
+#viewer[open] {display:grid;align-content:center}
+#viewer[open] div {animation:enter .3s;overflow:auto}
+#viewer img {margin:auto;width:min(96vw,1800px);max-height:82vh;object-fit:contain;background:white}
+#viewer button {position:fixed;right:14px;top:14px;background:white;border-radius:50%;height:42px;width:42px;display:grid;place-items:center;z-index:2}
+body:has(dialog[open]) {overflow:hidden}
+
+/* Four demonstrations with original source timelines */
+.case-switch {display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 20px}
+.case-switch button {display:flex;align-items:center;gap:10px;border-radius:32px;padding:5px 18px 5px 6px;color:#37414f;font-size:14px;font-weight:520;box-shadow:0 0 0 1px var(--line) inset;background:white;transition:background .25s,color .25s}
+.case-switch button:hover {color:var(--accent)}
+.case-switch button[aria-pressed=true],.modes button[aria-pressed=true] {background:var(--ink);color:white;box-shadow:none}
+.case-switch img {width:35px;height:35px;border-radius:50%;object-fit:cover;object-position:50% 15%}
+.case-card+.case-card {margin-top:20px}
+.case-view {background:white;padding:clamp(20px,2.2vw,32px);display:grid;align-items:center;grid-template-columns:.84fr 1.55fr;gap:4.6%;border:1px solid var(--line);border-radius:20px}
+.case-card.fresh .case-view {animation:enter .4s ease-out}
+.case-copy .mono {font-size:11px;letter-spacing:.05em}
+.case-copy h3 {margin:14px 0 22px}
+.query {display:flex;align-items:center;gap:16px}
+.query img {border-radius:10px;width:27%;max-height:142px;object-fit:contain}
+.query p {font-size:clamp(16px,1.4vw,20px);color:#262e3a;line-height:1.45;font-family:var(--serif);font-style:italic}
+.case-copy>p:not(.mono) {color:var(--muted);margin-top:20px;font-size:15px;line-height:1.6}
+.jump {color:var(--accent);padding:8px 0;margin-top:12px}
+.jump:hover {text-decoration:underline;text-underline-offset:5px}
+.jump .ico {width:14px}
+.clip {min-width:0}
+.clip video {border-radius:12px;background:#152334;width:100%;aspect-ratio:16/9}
+.event-timeline {margin-top:16px;font-size:12px;font-weight:550;line-height:1.25;font-variant-numeric:tabular-nums}
+.tl-row {display:grid;grid-template-columns:86px 1fr 104px;gap:10px;align-items:center}
+.tl-time {text-align:right;white-space:nowrap}
+.is-gt {color:#166d50}
+.is-pred {color:#ba511e}
+.is-cap {color:#8b3953}
+.tl-track {position:relative;height:28px;cursor:crosshair;--y:5px}
+.tl-track:before,.tl-bar {content:"";position:absolute;height:var(--y);top:50%;transform:translateY(-50%);left:0;width:100%;border-radius:5px;background:#e9ebef}
+.tl-bar {min-width:3px;background:currentColor}
+.tl-playhead {position:absolute;top:24%;height:52%;width:2px;transform:translateX(-50%);background:var(--ink);pointer-events:none}
+.tl-playhead:before {content:"";position:absolute;width:6px;height:6px;border-radius:50%;left:-2px;top:-2px;background:var(--ink);box-shadow:0 0 0 1px white}
+
+/* Results */
+.highlights {display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #d7dce1;padding:27px 0;margin:36px 0;gap:0}
+#score-model+.highlights {margin-top:12px}
+.highlights>div {padding-left:clamp(18px,4vw,58px);border-left:1px solid #d7dce1;display:flex;flex-direction:column-reverse;align-items:start}
+.highlights>div:first-child {padding-left:0;border:0}
+.highlights dt {color:var(--muted);font-size:14px}
+.highlights dd {font-size:clamp(34px,4vw,54px);line-height:1.15;letter-spacing:-.06em;font-weight:560;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.highlights dd span {font-size:.53em;color:var(--accent);margin-left:3px;font-weight:450}
+.bench>summary,#full-data summary {justify-content:space-between;padding-right:4px;font-size:18px;letter-spacing:-.02em}
+.table-wrap {margin-top:18px;overflow:auto;border-radius:14px;background:white;border:1px solid var(--line)}
+table {width:100%;border-spacing:0;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th {padding:9px 14px;border-bottom:1px solid #e9ecf0}
+thead th {font-size:13px;background:#f0f2f5;color:#414956}
+thead th[colspan] {text-align:center}
+tbody tr:last-child td {border:0}
+.bench-table td:nth-child(n+7) {position:relative;padding-right:38px}
+.bench-table .medal {position:absolute;transform:translate(6px,2px);font-size:10px;border-radius:50%;width:16px;line-height:16px;text-align:center;font-weight:700;color:#2c313a}
+.gold {background:#f5d585}
+.silver {background:#d9e2ed}
+.bronze {background:#edd2bc}
+th.col-model,td:first-child,thead tr:first-child th:first-child,.group-row th {text-align:left}
+td {background:white}
+.group-row th {background:#f9fafc;font-weight:600;font-size:13px;color:var(--muted)}
+.ours td {background:#fcf0f2;color:#90152e}
+tbody tr:hover td {background:#f1f5f8}
+.bench-table .col-model,#full-data tr>:first-child {position:sticky;left:0;z-index:1}
+#full-data summary {padding:16px 0}
+#full-data .table-wrap {max-height:410px;margin:0 0 22px}
+#full-data thead {position:sticky;top:0;z-index:2}
+#full-data button {font-size:inherit;text-align:left;width:100%;min-height:23px;color:var(--sea);font-weight:540}
+#full-data button:hover {text-decoration:underline}
+#full-data .selected td {background:#e6f4f3;font-weight:600}
+
+/* OmniCompass · interactive publication figure */
+#omnicompass {padding-top:clamp(42px,6vh,80px)}
+.plot-heading {display:flex;align-items:center;justify-content:space-between;gap:36px;margin-bottom:26px}
+.plot-heading .intro {margin:0;max-width:35em;flex-basis:54%;font-size:clamp(16px,1.25vw,18px)}
+.toolbar,.legend,.frame-pick,.modes,#frames,.delta,.plots figcaption,.legend label,.legend b,.cite-head,footer {display:flex;align-items:center}
+.toolbar,.plots figcaption,.cite-head,footer {justify-content:space-between}
+.toolbar {gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.modes {padding:4px;background:#f2f4f6;border-radius:28px;gap:3px}
+.modes button,#frames button {padding:9px 17px;border-radius:22px;font-size:14px;font-weight:550;white-space:nowrap;transition:background .2s,color .2s}
+.modes button:hover,#frames button:hover {box-shadow:inset 0 0 0 1px #aab2bb}
+.modes small {font:12px var(--mono);opacity:.84;margin-left:4px}
+#replay {font-weight:550}
+#replay:hover .ico {transform:rotate(-35deg)}
+#replay .ico {transition:transform .25s}
+.plot-panel {border-radius:20px;background:white;box-shadow:0 12px 55px -15px #1825381c;border:1px solid var(--line)}
+.legend {margin:0 28px;padding-block:20px;border-bottom:1px solid var(--line);gap:14px 28px;flex-wrap:wrap}
+.legend b,.legend label {gap:12px;line-height:1.2;font-size:14px}
+.legend b {color:var(--accent)}
+.legend .levels {gap:7px;cursor:pointer;color:var(--muted);font-size:13px}
+.levels input {width:16px;height:16px;margin:0;accent-color:var(--sea)}
+.stroke {position:relative;width:28px;height:0;border-top:3px solid var(--red);flex:none}
+.stroke:not(.refline):after {position:absolute;content:"";background:var(--red);width:7px;height:7px;left:50%;top:-1.5px;transform:translate(-50%,-50%);border:1.5px solid white;border-radius:50%}
+.refline {border-top:2px dashed var(--sea)}
+.legend select {font-size:14px;font-weight:550;padding:9px 28px 9px 12px;border:1px solid #d6dfe2;border-radius:8px;background:white;color:#135f64;max-width:100%;text-overflow:ellipsis}
+.legend .mono {margin-left:auto;color:var(--fine);letter-spacing:.04em;font-size:11px}
+.plots {display:grid;grid-template-columns:1fr 1fr;margin-block:30px}
+.plots figure {padding:0 28px;min-width:0}
+.plots figure+figure {border-left:1px solid var(--line)}
+.plots figcaption {font-size:19px;letter-spacing:-.028em;font-weight:600;line-height:1.4;margin-bottom:10px;flex-wrap:wrap;gap:3px 12px}
+.plots figcaption span {font:12px var(--mono);letter-spacing:0;color:var(--muted)}
+.graph {width:100%;height:clamp(245px,23vw,304px);display:block;touch-action:pan-y;overflow:visible;cursor:crosshair;font-variant-numeric:tabular-nums;user-select:none}
+.graph text {font-size:12px;fill:#66707b}
+.graph .value {font-size:14px;font-weight:670;letter-spacing:-.02em;fill:#b51b39;stroke:#fff;stroke-width:5;paint-order:stroke;stroke-linejoin:round}
+.graph .pin {transition:opacity .18s}
+.graph .vert {stroke:#e9dbe0;stroke-dasharray:3 5}
+.graph .focusline {stroke:#c75971;stroke-dasharray:3 4}
+.graph .active {fill:var(--accent);font-weight:650}
+@media (min-width:801px) and (max-height:920px) {
+  .graph {height:clamp(218px,30vh,272px)}
+  .plots {margin-block:18px}
+  .legend {padding-block:13px}
+  .plot-heading {margin-bottom:20px}
+  #omnicompass .kicker {margin-bottom:10px}
+  .toolbar {margin-bottom:13px}
+}
+.delta {gap:8px;font-size:13px;color:var(--muted);justify-content:space-between;flex-wrap:wrap;margin-top:9px}
+.delta b {color:var(--accent);font-weight:620}
+.delta span {color:#0a6e6c}
+.frame-pick {border-radius:0 0 20px 20px;background:#f7f8fa;border-top:1px solid var(--line);padding:16px 28px;gap:16px;font-size:14px;font-weight:550}
+#frames {gap:4px}
+#frames button {background:white;box-shadow:inset 0 0 0 1px #dce1e7;line-height:1.2;font-variant-numeric:tabular-nums;padding:9px 16px}
+#frames button[aria-pressed=true] {color:white;background:var(--accent);box-shadow:none}
+#readout {margin-left:auto;font-variant-numeric:tabular-nums;display:flex;gap:6px 20px}
+#readout b {color:var(--accent)}
+#finding {font-size:16px;margin:26px 0 18px;color:#414c5b}
+#finding strong {color:var(--ink)}
+#full-data {border-block:1px solid var(--line)}
+.cite-head {margin-bottom:26px;gap:16px}
+.cite pre {background:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 var(--mono);color:#e9edf4;padding:clamp(18px,3vw,36px);border-radius:16px}
+.cite pre::first-line {color:#ffc6d1}
+footer {padding-block:38px;font-size:13px;gap:12px 22px;flex-wrap:wrap;color:var(--muted)}
+footer a {text-decoration:underline;text-underline-offset:4px}
+footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
+@keyframes enter {from {opacity:0;transform:translateY(14px)} to {opacity:1;transform:none}}
+@keyframes rise {from {opacity:.1;transform:translateY(18px)} to {opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference) {
+  .arrived {animation:rise .56s cubic-bezier(.2,.7,.3,1) both}
+  .highlights.arrived>div {animation:enter .65s .05s both}
+  .highlights.arrived>div:nth-child(2) {animation-delay:.13s}
+  .highlights.arrived>div:nth-child(3) {animation-delay:.21s}
+  .tl-bar {transition:width .35s}
+}
+@media (max-width:1100px) {
+  .bar {gap:22px}
+  .brand img:first-child {width:150px}
+  .brand img+img {height:35px}
+  nav {gap:18px}
+  .legend {margin-inline:20px}
+  .plots figure {padding-inline:20px}
+  .question {font-size:16px}
+  .case-view {gap:3%;grid-template-columns:.9fr 1.4fr}
+  .case-copy h3 {margin-bottom:14px}
+  .jump {margin-top:6px}
+  .affils {font-size:13px;gap:2px 8px}
+  .authors {gap:3px 11px}
+  .subtitle {text-wrap:balance}
+  .resources a,.upcoming {gap:7px;font-size:13px}
+}
+@media (max-width:975px) {
+  .bar {height:65px;gap:12px}
+  html {scroll-padding-top:65px}
+  .source {padding:7px 12px;font-size:13px}
+  #menu {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:38px;height:40px}
+  #menu span {width:20px;height:1.5px;background:var(--ink);transition:transform .2s}
+  #menu[aria-expanded=true] span:first-child {transform:translateY(3.25px) rotate(45deg)}
+  #menu[aria-expanded=true] span:last-child {transform:translateY(-3.25px) rotate(-45deg)}
+  nav {display:none}
+  nav.open {display:grid;position:absolute;inset:100% 0 auto;grid-template-columns:1fr 1fr;gap:0 22px;background:white;box-shadow:0 14px 24px #1323350d;height:auto;border-block:1px solid var(--line);padding:10px var(--gutter) 16px}
+  nav.open a {padding:11px 0}
+  .lead {gap:26px;grid-template-columns:1fr 1fr}
+  .wordmark {font-size:clamp(62px,8vw,82px);margin:16px 0}
+  .subtitle {font-size:23px}
+  .affils {display:grid}
+  .quick .button {font-size:13px;gap:6px;padding:10px 13px}
+  .preview figcaption {padding:16px 18px;gap:12px}
+  .ref-print {margin-top:-40px;flex-basis:24%}
+  .question {font-size:14px}
+  .transport {font-size:10px;gap:6px;padding:34px 4% 10px 31%}
+  .transport button {height:30px;width:30px}
+  .upcoming {display:none}
+  .case-switch {gap:8px}
+  .case-switch button {gap:6px;font-size:13px;padding-right:12px}
+  .case-copy .mono {font-size:10px}
+  .case-copy>p:not(.mono) {font-size:14px}
+  .tl-row {grid-template-columns:80px 1fr 96px;gap:5px}
+  .plots figcaption span {font-size:11px}
+  #readout {gap:5px 12px}
+  .frame-pick {padding:14px 18px;gap:10px;font-size:13px}
+  #frames button {padding:9px 13px}
+  .legend .mono {width:100%;order:-1}
+  #viewer img {width:1200px;max-width:none;max-height:none}
+}
+@media (max-width:800px) {
+  .plot-heading {display:block;margin-bottom:21px}
+  .plot-heading .intro {margin-top:12px}
+  .legend .levels {order:2}
+  .lead {grid-template-columns:1fr;gap:42px;padding:44px 0 36px}
+  .hero-copy {max-width:580px}
+  .wordmark {font-size:clamp(66px,13vw,89px)}
+  .subtitle {font-size:clamp(24px,4.2vw,31px)}
+  .preview {max-width:620px;width:100%;margin:auto}
+  .question {font-size:clamp(15px,2.8vw,18px)}
+  .preview figcaption {padding:20px;gap:18px}
+  .quick {margin-top:20px}
+  .authors {margin-top:22px;font-size:16px;gap:4px 14px}
+  .affils {display:flex;gap:1px 12px;font-size:14px}
+  .split,.plots,.case-view {grid-template-columns:1fr;gap:22px}
+  .split h2 br {display:none}
+  .split h2 em:before {content:" "}
+  .plots {margin:22px 0}
+  .plots figure+figure {border-left:0;border-top:1px solid var(--line);padding-top:22px}
+  .graph {height:230px}
+  .plots figcaption {margin-bottom:5px}
+  .case-copy .mono {font-size:11px}
+  .query {gap:16px}
+  .query img {width:72px;max-height:88px}
+  .query p {font-size:18px}
+  .case-copy>p:not(.mono) {margin-top:14px}
+  .case-view {gap:6px}
+  .frame-pick {flex-wrap:wrap;justify-content:center}
+  #readout {margin:0;justify-content:center;gap:20px}
+  .case-switch {display:grid;grid-template-columns:1fr 1fr}
+  .case-switch button {padding-right:8px;gap:9px}
+  .highlights {margin:30px 0;padding:22px 0}
+  .highlights>div {padding-left:14px}
+  .highlights dt {font-size:13px}
+  .modes button {font-size:13px;padding:9px 13px}
+  table {font-size:13px}
+  td,th {padding:9px 10px}
+  .resources {display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+  .resources a {padding-block:12px}
+  .resources a:nth-child(odd) {justify-self:end}
+  .resources a>.ico:first-child {width:16px;height:16px}
+  .toolbar {gap:12px}
+}
+@media (max-width:600px) {
+  :root {--gutter:20px}
+  .brand {gap:9px}
+  .brand img:first-child {width:133px}
+  .brand img+img {height:30px}
+  .bar {gap:5px;height:60px}
+  .source {font-size:12px;gap:6px;padding:8px 12px}
+  .source .i-out {display:none}
+  .i-git {height:15px;width:15px}
+  .eyebrow,.kicker {font-size:11px}
+  .subtitle {font-size:clamp(22px,5.9vw,28px);line-height:1.23}
+  .wordmark {font-size:clamp(59px,16.8vw,82px);margin:17px 0 13px}
+  .authors {gap:3px 11px;font-size:15px}
+  .credits {font-size:11px;gap:12px}
+  .preview:before {right:-12px;top:-17px}
+  .preview,.plot-panel {border-radius:15px}
+  .screen {border-radius:15px 15px 0 0}
+  .preview figcaption {padding:16px;gap:14px}
+  .ref-print {margin-top:-30px;flex:0 0 24%;padding:4px}
+  .ref-print span {font-size:8px;letter-spacing:.04em}
+  .question,.query p {font-size:15px}
+  .question span {font-size:10px}
+  .transport {padding-left:6%;padding-bottom:12px;gap:9px}
+  .transport button {width:32px;height:32px}
+  .case-switch {gap:8px}
+  .case-switch img {width:32px;height:32px}
+  .case-switch button {font-size:12px;gap:6px}
+  .case-view {padding:16px;border-radius:14px}
+  .case-copy h3 {font-size:24px}
+  .tl-row {grid-template-columns:1fr auto;grid-template-areas:"key time" "track track";gap:0}
+  .tl-time {grid-area:time}
+  .tl-track {grid-area:track}
+  .chapter {padding-block:52px}
+  h2 {font-size:36px}
+  .intro {margin-bottom:23px}
+  .paper-figure {margin-top:26px}
+  .paper-figure figcaption {text-align:left;font-size:13px}
+  .highlights dt {font-size:11px;line-height:1.3}
+  .highlights dd {font-size:clamp(24px,7.2vw,36px)}
+  .highlights>div {justify-content:flex-end;padding-left:10px}
+  .highlights dd span {margin-left:1px}
+  .bench-table .col-model {white-space:normal;min-width:114px;max-width:125px;overflow-wrap:anywhere}
+  .bench-table .group-row th {position:sticky;left:0}
+  #full-data tr>:first-child {white-space:normal;max-width:36vw;overflow-wrap:anywhere}
+  #full-data table,#full-data table th {font-size:12px}
+  #full-data th,#full-data td {padding:8px 6px}
+  .modes {display:flex;justify-content:space-between;width:100%;gap:0}
+  .modes button {font-size:12px;padding:10px 8px;flex:auto}
+  .modes small {display:none}
+  .toolbar {margin-bottom:10px}
+  #replay {font-size:13px;padding:6px 12px;min-height:36px;margin-left:auto}
+  .legend {margin-inline:14px;padding-block:16px;gap:14px}
+  .legend .mono {font-size:10px}
+  .legend label:not(.levels) {width:100%;order:3}
+  .legend .levels {margin-left:auto;font-size:12px}
+  .legend select {min-width:0;flex:1;font-size:13px}
+  .plots figure {padding-inline:14px}
+  .plots figcaption {font-size:17px;gap:4px}
+  .plots figcaption span {font-size:10px}
+  .graph {height:208px}
+  .graph .value {font-size:12px}
+  .graph text {font-size:11px}
+  .delta {font-size:11px;gap:4px}
+  .frame-pick {padding:16px 6px;gap:10px 8px;border-radius:0 0 15px 15px}
+  #frames button {font-size:13px;padding:9px 12px}
+  #readout {width:100%;font-size:12px;gap:12px}
+  #finding {font-size:15px}
+  .cite pre {font-size:12px}
+  footer {flex-direction:column;align-items:start;font-size:12px}
+}
+@media (max-width:390px) {
+  :root {--gutter:16px}
+  .brand img:first-child {width:115px}
+  .brand img+img {height:26px}
+  .affils {font-size:13px}
+  .quick {gap:6px}
+  .quick .button {padding-inline:11px;font-size:12px}
+  .resources a {gap:5px;font-size:12px}
+  .resources a .i-out {width:10px}
+  .ref-print {margin-top:0}
+  .preview figcaption {padding:12px}
+  .question {font-size:14px}
+  .case-switch button {font-size:11px}
+  .modes button {font-size:11px;padding:9px 5px}
+  .plots figcaption {font-size:16px}
+  .delta {font-size:10px}
+  #frames button {padding:9px}
+  .toolbar {gap:7px}
+  .cue {display:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto}
+  #replay {display:none}
+  *,*:before,*:after {animation:none!important;transition:none!important}
+}
+@media print {
+  .mast,.quick,.transport,.case-switch,.jump,.toolbar,.frame-pick,.zoom .ico,.copy {display:none!important}
+  .wrap {width:100%}
+  .chapter {padding-block:24px}
+  .case-card[hidden] {display:block!important}
+  .case-card,figure,tr,.plot-panel {break-inside:avoid}
+  .graph {height:225px}
+  * {animation:none!important;box-shadow:none!important}
+}
+
   </style>
 </head>
-<body>
-  <!-- TODO: set ARXIV_URL when available -->
-  <!-- Placeholder: const ARXIV_URL = ""; -->
+<body id="top">
+<a class="skip" href="#overview">Skip to content</a>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .6A11.7 11.7 0 0 0 8.3 23.4c.6.1.8-.2.8-.6v-2.3C5.8 21.2 5 19 5 19c-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7 0-.7 0-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.7 1.3 3.5 1 .1-.7.4-1.2.8-1.5-2.7-.3-5.4-1.3-5.4-5.8 0-1.3.4-2.4 1.2-3.2-.1-.3-.5-1.5.2-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 5.9 0c2.2-1.5 3.2-1.2 3.2-1.2.7 1.7.3 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="M3 7 12 2l9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol>
+  <symbol id="dataset" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8.5" ry="3.5"/><path d="M3.5 5.5v13c0 4.5 17 4.5 17 0v-13m-17 6.5c0 4.5 17 4.5 17 0"/></symbol>
+  <symbol id="plot" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l5-6 3 3 6-8"/></symbol>
+  <symbol id="rewind" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.2 7M3 4v6h6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+</svg>
+<header class="mast">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="VRef-STG home">
+      <img src="static/images/logo-polyu.png" width="1002" height="192" alt="The Hong Kong Polytechnic University">
+      <img src="static/images/logo-vc.png" width="134" height="134" alt="Visual Computing Lab">
+    </a>
+    <nav id="nav" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#demos">Demos</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#omnicompass"><svg class="ico i-plot" aria-hidden="true" viewBox="0 0 24 24"><use href="#plot"/></svg>OmniCompass</a>
+      <a href="#BibTeX">BibTeX</a>
+    </nav>
+    <a class="source" href="https://github.com/PolyU-VCLab/VRef-STG" target="_blank" rel="noopener"><svg class="ico i-git" aria-hidden="true" viewBox="0 0 24 24"><use href="#git"/></svg> GitHub <svg class="ico i-out" aria-hidden="true" viewBox="0 0 24 24"><use href="#out"/></svg></a>
+    <button type="button" id="menu" aria-expanded="false" aria-label="Sections" aria-controls="nav"><span></span><span></span></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
 
-  <section class="hero">
-    <div class="hero-body">
-      <div class="container is-max-desktop">
-        <div class="columns is-centered">
-          <div class="column has-text-centered">
-            <div class="header-logos">
-              <img src="static/images/logo-polyu.png?v=20261206d" alt="The Hong Kong Polytechnic University">
-              <img class="logo-vc" src="static/images/logo-vc.png" alt="Visual Computing Lab">
-            </div>
-
-            <h1 class="title is-1 publication-title">
-              VRef-STG: Precise Spatio-Temporal Grounding<br>with Visual Reference
-            </h1>
-
-            <div class="is-size-5 publication-authors">
-              <span class="author-block">
-                Zeqing Wang<sup>1,2 *</sup>,
-              </span>
-              <span class="author-block">
-                Xinyu Wei<sup>1,2 *</sup>,
-              </span>
-              <span class="author-block">
-                Xuyang Liu<sup>1,2</sup>,
-              </span>
-              <span class="author-block">
-                Shihao Wang<sup>1</sup>,
-              </span>
-              <span class="author-block">
-                Kangrui Cen<sup>1,2</sup>,
-              </span>
-              <span class="author-block">
-                Bairui Li<sup>1,2</sup>,
-              </span>
-              <span class="author-block">
-                Lei Zhang<sup>1,2 †</sup>
-              </span>
-            </div>
-
-            <div class="is-size-5 publication-affiliations">
-              <span><sup>1</sup> The Hong Kong Polytechnic University</span><br>
-              <span><sup>2</sup> OPPO Research Institute</span>
-            </div>
-
-            <div class="is-size-6 publication-footnotes">
-              <span><sup>*</sup> These authors contributed equally.</span>
-              <span><sup>†</sup> Corresponding author.</span>
-            </div>
-
-            <div class="is-size-6 publication-venue">
-              POLYU VCLAB · Preprint 2026
-            </div>
-
-            <div class="publication-links">
-              <!-- TODO: set ARXIV_URL when available; replace the disabled Paper button with an active arXiv link -->
-              <span class="link-block">
-                <a class="button is-rounded is-dark is-disabled-soft" aria-disabled="true" title="arXiv link coming soon">
-                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
-                  <span>Paper (coming soon)</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a href="https://github.com/Zeqing-Wang/VRef-STG" target="_blank" rel="noopener" class="button is-rounded is-dark">
-                  <span class="icon"><i class="fab fa-github"></i></span>
-                  <span>Code</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a href="https://www.modelscope.cn/datasets/naptmn/VRef-STG-55K" target="_blank" rel="noopener" class="button is-rounded is-dark">
-                  <span class="icon"><i class="fas fa-database"></i></span>
-                  <span>VRef-STG-55K</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a href="https://www.modelscope.cn/models/naptmn/VRef-STG-Qwen3.5-9B" target="_blank" rel="noopener" class="button is-rounded is-dark">
-                  <span class="icon"><i class="fas fa-cube"></i></span>
-                  <span>VRef-STG 9B</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a href="https://www.modelscope.cn/models/naptmn/VRef-STG-Qwen3-VL-8B" target="_blank" rel="noopener" class="button is-rounded is-dark">
-                  <span class="icon"><i class="fas fa-cube"></i></span>
-                  <span>VRef-STG 8B</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a href="https://www.modelscope.cn/datasets/naptmn/VRef-STG-Bench" target="_blank" rel="noopener" class="button is-rounded is-dark">
-                  <span class="icon"><i class="fas fa-chart-bar"></i></span>
-                  <span>VRef-STG-Bench</span>
-                </a>
-              </span>
-            </div>
+<main>
+  <section class="cover" aria-labelledby="title">
+    <div class="wrap lead">
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i> PolyU VCLab <span> / </span> Preprint 2026</div>
+        <h1 id="title"><span class="wordmark"><span>VRef</span>-STG</span><span class="sr">: </span><span class="subtitle">Precise Spatio-Temporal Grounding with Visual Reference</span></h1>
+        <div class="authors">
+          <span>Zeqing Wang<sup>1,2*</sup></span>
+          <span>Xinyu Wei<sup>1,2*</sup></span>
+          <span>Xuyang Liu<sup>1,2</sup></span>
+          <span>Shihao Wang<sup>1</sup></span>
+          <span>Kangrui Cen<sup>1,2</sup></span>
+          <span>Bairui Li<sup>1,2</sup></span>
+          <span>Lei Zhang<sup>1,2†</sup></span>
+        </div>
+        <div class="affils"><span><sup>1</sup> The Hong Kong Polytechnic University</span> <span><sup>2</sup> OPPO Research Institute</span></div>
+        <p class="credits"><span>* Equal contribution</span><span>† Corresponding author</span></p>
+        <div class="quick">
+          <a class="button primary" href="#demos"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#play"/></svg> Watch demos</a>
+          <a class="button" href="#omnicompass"><svg class="ico i-plot" aria-hidden="true" viewBox="0 0 24 24"><use href="#plot"/></svg> OmniCompass <svg class="ico i-right" aria-hidden="true" viewBox="0 0 24 24"><use href="#right"/></svg></a>
+        </div>
+      </div>
+      <figure class="preview">
+        <div class="screen">
+          <video id="sample" muted playsinline preload="metadata" aria-label="A man pulling a sled toward a white shelter in the snow" poster="static/videos/case1-poster.jpg" src="static/videos/case1.mp4#t=5.7"></video>
+          <div class="transport" hidden>
+            <button type="button" id="play-preview" aria-label="Play preview"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#play"/></svg><svg class="ico i-pause" aria-hidden="true" viewBox="0 0 24 24"><use href="#pause"/></svg></button>
+            <span>99.8s</span>
+            <input type="range" id="preview-range" min="0" max="20" step="0.01" value="0" aria-label="Preview position in predicted interval">
+            <span>119.8s</span>
           </div>
         </div>
-      </div>
+        <figcaption>
+          <div class="ref-print">
+            <img src="static/images/case1-ref.jpg" alt="The same man wearing a fur hat in a library" width="900" height="900">
+            <span>Reference</span>
+          </div>
+          <div class="question"><span class="mono">Event query</span><q>When does this man cross the snow to the white shelter and stop beside the sled?</q></div>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="wrap resources" aria-label="Paper, datasets and model weights">
+      <!-- TODO: set ARXIV_URL when available -->
+      <span class="upcoming" title="arXiv link coming soon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6M9 16h6"/></svg>Paper <small>Coming soon</small></span>
+      <a href="https://www.modelscope.cn/datasets/naptmn/VRef-STG-55K" target="_blank" rel="noopener"><svg class="ico i-dataset" aria-hidden="true" viewBox="0 0 24 24"><use href="#dataset"/></svg> VRef-STG-55K <svg class="ico i-out" aria-hidden="true" viewBox="0 0 24 24"><use href="#out"/></svg></a>
+      <a href="https://www.modelscope.cn/datasets/naptmn/VRef-STG-Bench" target="_blank" rel="noopener"><svg class="ico i-dataset" aria-hidden="true" viewBox="0 0 24 24"><use href="#dataset"/></svg> VRef-STG-Bench <svg class="ico i-out" aria-hidden="true" viewBox="0 0 24 24"><use href="#out"/></svg></a>
+      <a href="https://www.modelscope.cn/models/naptmn/VRef-STG-Qwen3.5-9B" target="_blank" rel="noopener"><svg class="ico i-cube" aria-hidden="true" viewBox="0 0 24 24"><use href="#cube"/></svg> VRef-STG 9B <svg class="ico i-out" aria-hidden="true" viewBox="0 0 24 24"><use href="#out"/></svg></a>
+      <a href="https://www.modelscope.cn/models/naptmn/VRef-STG-Qwen3-VL-8B" target="_blank" rel="noopener"><svg class="ico i-cube" aria-hidden="true" viewBox="0 0 24 24"><use href="#cube"/></svg> VRef-STG 8B <svg class="ico i-out" aria-hidden="true" viewBox="0 0 24 24"><use href="#out"/></svg></a>
     </div>
   </section>
-
-  <section class="hero teaser">
-    <div class="container is-max-desktop">
-      <div class="hero-body">
-        <div class="figure-frame">
-          <img class="teaser-figure" src="static/images/figure1-teaser.jpg" alt="Figure 1. Illustration of VRef-STG comparing text-only STG with visual-reference STG.">
-        </div>
-        <p class="has-text-centered figure-caption" style="margin-top: 1rem;">
-          <b>Figure 1.</b> Illustration of VRef-STG. (a) Conventional text-driven STG requires the target identity to be conveyed through language, which can be cumbersome or ambiguous for appearance-dependent entities. (b) VRef-STG bridges this gap by allowing a visual reference to identify the target entity and a textual query to specify the event of interest. Given these inputs and a video, VRef-STG jointly localizes the target in space and the event in time, requiring both identity correspondence and event consistency for a valid match.
-        </p>
+  <section id="overview" class="wrap chapter">
+    <div class="kicker">01 &nbsp; / &nbsp; Overview</div>
+    <div class="split">
+      <h2>Who to find.<br><em>When to look.</em></h2>
+      <div class="prose">
+        <p>Two people can match the same description. A reference image tells the model <strong>who</strong> to look for. A text query tells it <strong>what</strong> to find. VRef-STG locates the event in time and draws a box around the target at each endpoint. If the target never performs the action, the model rejects the query.</p>
+        <details>
+          <summary>Read the abstract</summary>
+          <p>Existing video grounding methods mostly rely on textual descriptions to specify target entities. However, human subjects usually separate identity from intent: using an image to refer to the entity while using language to specify the intent. Thus, we introduce Visual Reference-based Spatio-Temporal Grounding (VRef-STG), a task in which a reference image indicates the target entity and a textual query specifies the event of interest. Given a video and the image-text inputs, the model needs to determine whether the referenced entity participates in the queried event and predict its temporal interval and spatial locations at the interval endpoints. To enable learning and evaluation, we construct VRef-STG-55K, a training corpus featuring identity-preserving, pixel-disjoint reference images, and VRef-STG-Bench, a human-curated benchmark comprising 325 challenging positive cases with independently collected reference images, each paired with a negative case. We then develop VRef-STG-9B, a 9B vision-language baseline model through supervised cold-start training followed by reinforcement learning with verifiable rewards (RLVR), complemented by systematic empirical analyses of reference modalities, sources, and transfer for VRef-STG. On VRef-STG-Bench, VRef-STG-9B achieves the highest Joint Grounding Score (JGS), a newly proposed metric coupling temporal IoU with box IoU, yielding an 8.95% relative improvement over the strongest proprietary model. On OmniCompass, a recent benchmark including visual-reference-based STG, it surpasses all reported open-source models in TG mIoU (35.04) and SG mIoU (38.14) using up to 448 frames.</p>
+        </details>
       </div>
     </div>
+    <figure class="paper-figure">
+      <a class="zoom" href="static/images/figure1-teaser.jpg" aria-label="Enlarge Figure 1"><img src="static/images/figure1-teaser.jpg" width="1666" height="512" loading="lazy" alt="Two women fit a text description, but a separate photograph identifies which woman picks up her coffee."><svg class="ico i-expand" aria-hidden="true" viewBox="0 0 24 24"><use href="#expand"/></svg></a>
+      <figcaption><b>Figure 1</b> A visual reference distinguishes two people who both fit the text query.</figcaption>
+    </figure>
   </section>
 
-  <section class="section">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered has-text-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3">Abstract</h2>
-          <div class="content has-text-justified">
-            <p>
-              Existing video grounding methods mostly rely on textual descriptions to specify target entities. However, human subjects usually separate identity from intent: using an image to refer to the entity while using language to specify the intent. Thus, we introduce Visual Reference-based Spatio-Temporal Grounding (VRef-STG), a task in which a reference image indicates the target entity and a textual query specifies the event of interest. Given a video and the image-text inputs, the model needs to determine whether the referenced entity participates in the queried event and predict its temporal interval and spatial locations at the interval endpoints. To enable learning and evaluation, we construct VRef-STG-55K, a training corpus featuring identity-preserving, pixel-disjoint reference images, and VRef-STG-Bench, a human-curated benchmark comprising 325 challenging positive cases with independently collected reference images, each paired with a negative case. We then develop VRef-STG-9B, a 9B vision-language baseline model through supervised cold-start training followed by reinforcement learning with verifiable rewards (RLVR), complemented by systematic empirical analyses of reference modalities, sources, and transfer for VRef-STG. On VRef-STG-Bench, VRef-STG-9B achieves the highest Joint Grounding Score (JGS), a newly proposed metric coupling temporal IoU with box IoU, yielding an 8.95% relative improvement over the strongest proprietary model. On OmniCompass, a recent benchmark including visual-reference-based STG, it surpasses all reported open-source models in TG mIoU (35.04) and SG mIoU (38.14) using up to 448 frames.
-            </p>
+  <section id="demos" class="band">
+    <div class="wrap chapter">
+      <div class="kicker">02 &nbsp; / &nbsp; Qualitative results</div>
+      <h2>Grounding in action</h2>
+      <p class="intro">Follow each prediction on the source timeline. The clips speed up outside the events.</p>
+      <div class="case-switch" role="group" aria-label="Choose an example" hidden>
+        <button type="button" aria-controls="case1" aria-pressed="true"><img src="static/images/case1-ref.jpg" loading="lazy" alt="">Snowy campsite</button>
+        <button type="button" aria-controls="case2" aria-pressed="false"><img src="static/images/case2-ref.jpg" loading="lazy" alt="">Sandcastle</button>
+        <button type="button" aria-controls="case3" aria-pressed="false"><img src="static/images/case3-ref.jpg" loading="lazy" alt="">Red jerseys</button>
+        <button type="button" aria-controls="case5" aria-pressed="false"><img src="static/images/case5-ref.jpg" loading="lazy" alt="">Missing target</button>
+      </div>
+      <article class="case-card" id="case1">
+        <div class="case-view">
+          <div class="case-copy">
+            <p class="mono">01 &nbsp; / &nbsp; Positive · 95.00% temporal IoU</p>
+            <h3>Recognizing the man at a snowy campsite</h3>
+            <div class="query"><img src="static/images/case1-ref.jpg" alt="Reference image of the target man, wearing a fur hat in a library." loading="lazy"><p>“When does this man cross the snow to the white shelter and stop beside the sled?”</p></div>
+            <p>The predicted interval overlaps 95% of the annotated walk. The end box includes some background (52.53% IoU).</p>
+            <button type="button" class="jump" data-time="5.7"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#play"/></svg> Watch prediction</button>
+          </div>
+          <div class="clip">
+            <video aria-label="Case 1. Recognizing the man at a snowy campsite" controls playsinline preload="none" width="960" height="540" poster="static/videos/case1-poster.jpg" src="static/videos/case1.mp4"></video>
+            <div aria-label="When the target appears in the source video for Case 1" class="event-timeline" data-case="case1">
+<div class="tl-row">
+<div class="tl-label is-gt">Ground truth</div>
+<button aria-label="Seek on the Ground truth timeline" class="tl-track" type="button"><span class="tl-bar is-gt" style="left:33.870%;width:6.435%"></span></button>
+<div class="tl-time is-gt">100 – 119 s</div>
+</div>
+<div class="tl-row">
+<div class="tl-label is-pred">VRef-STG</div>
+<button aria-label="Seek on the VRef-STG timeline" class="tl-track" type="button"><span class="tl-bar is-pred" style="left:33.802%;width:6.774%"></span></button>
+<div class="tl-time is-pred">99.8 – 119.8 s</div>
+</div>
+</div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" style="background: #fafbfc;">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered has-text-centered">
-        <div class="column is-full">
-          <h2 class="title is-3">Qualitative Cases</h2>
-          <p class="section-note" style="max-width: 46rem; margin: 0 auto 1.5rem;">
-            <!-- TODO: drop the official 1080p demo at static/videos/demo.mp4 and add a Demo section when available -->
-            Four supplementary demo cases from the project video. Each clip uses a pixel-disjoint reference image plus a textual event query. The timeline under each clip is in source-video time (green: ground truth; orange: image-conditioned prediction); the moving needle follows the clip’s burned-in source timestamp, which is not linear in clip time because demos pause at 1× around the event. Green boxes in the videos are ground truth; predictions are overlaid on the frames.
-          </p>
-
-          <div class="case-grid has-text-left">
-            <div class="case-card">
-              <div class="case-meta">
-                <span class="tag is-success is-light">Case 1 · Positive</span>
-                <span class="tag is-info is-light">Temporal IoU 95.00%</span>
-              </div>
-              <div class="case-title">Recognizing the man at a snowy campsite</div>
-              <div class="case-query">“When does this man cross the snow to the white shelter and stop beside the sled?”</div>
-              <p class="case-note">GT 100–119&nbsp;s, prediction 99.8–119.8&nbsp;s. The model finds the walk with strong temporal overlap; its end box includes extra background (52.53% IoU).</p>
-              <div class="case-media">
-                <figure class="ref-image">
-                  <img src="static/images/case1-ref.jpg" alt="Reference image of the target man, wearing a fur hat in a library.">
-                  <figcaption>Reference image</figcaption>
-                </figure>
-                <div class="video-shell">
-                  <video controls playsinline preload="metadata" poster="static/videos/case1-poster.jpg">
-                    <source src="static/videos/case1.mp4" type="video/mp4">
-                  </video>
-                </div>
-              </div>
-              <div class="event-timeline" data-case="case1" aria-label="When the target appears in the source video for Case 1">
-                <div class="tl-row">
-                  <div class="tl-label is-gt">Ground truth</div>
-                  <div class="tl-track"><span class="tl-bar is-gt" style="left: 33.87%; width: 6.75%;"></span></div>
-                  <div class="tl-time is-gt">100 – 119 s</div>
-                </div>
-                <div class="tl-row">
-                  <div class="tl-label is-pred">Image</div>
-                  <div class="tl-track"><span class="tl-bar is-pred" style="left: 33.95%; width: 6.42%;"></span></div>
-                  <div class="tl-time is-pred">99.8 – 119.8 s</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="case-card">
-              <div class="case-meta">
-                <span class="tag is-success is-light">Case 2 · Positive</span>
-                <span class="tag is-link is-light">Cross-domain identity</span>
-              </div>
-              <div class="case-title">Localizing the animated sandcastle’s takeoff</div>
-              <div class="case-query">“When does this object take off on two jets of flame with the yellow and pink characters?”</div>
-              <p class="case-note">GT 190–193&nbsp;s, prediction 189.7–192.7&nbsp;s. The model matches a realistic reference to the cartoon sandcastle. The predicted interval starts and ends 0.30&nbsp;s late.</p>
-              <div class="case-media">
-                <figure class="ref-image">
-                  <img src="static/images/case2-ref.jpg" alt="Reference image of a realistic sandcastle on a beach.">
-                  <figcaption>Reference image</figcaption>
-                </figure>
-                <div class="video-shell">
-                  <video controls playsinline preload="metadata" poster="static/videos/case2-poster.jpg">
-                    <source src="static/videos/case2.mp4" type="video/mp4">
-                  </video>
-                </div>
-              </div>
-              <div class="event-timeline" data-case="case2" aria-label="When the target appears in the source video for Case 2">
-                <div class="tl-row">
-                  <div class="tl-label is-gt">Ground truth</div>
-                  <div class="tl-track"><span class="tl-bar is-gt" style="left: 76.01%; width: 1.1%;"></span></div>
-                  <div class="tl-time is-gt">190 – 193 s</div>
-                </div>
-                <div class="tl-row">
-                  <div class="tl-label is-pred">Image</div>
-                  <div class="tl-track"><span class="tl-bar is-pred" style="left: 76.18%; width: 1.1%;"></span></div>
-                  <div class="tl-time is-pred">189.7 – 192.7 s</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="case-card">
-              <div class="case-meta">
-                <span class="tag is-success is-light">Case 3 · Image vs caption</span>
-                <span class="tag is-warning is-light">Identity disambiguation</span>
-              </div>
-              <div class="case-title">Two red jerseys, two different players</div>
-              <div class="case-query">“When does the player in the reference image appear?”</div>
-              <p class="case-note">With the image, the prediction 129–132&nbsp;s matches GT 129–132&nbsp;s. An appearance caption alone selects a different player (25–29&nbsp;s), underscoring the value of the visual reference.</p>
-              <div class="case-media">
-                <figure class="ref-image">
-                  <img src="static/images/case3-ref.jpg" alt="Reference image of the target player in a red jersey.">
-                  <figcaption>Reference image</figcaption>
-                </figure>
-                <div class="video-shell">
-                  <video controls playsinline preload="metadata" poster="static/videos/case3-poster.jpg">
-                    <source src="static/videos/case3.mp4" type="video/mp4">
-                  </video>
-                </div>
-              </div>
-              <div class="event-timeline" data-case="case3" aria-label="When the target appears in the source video for Case 3, compared with a text-only caption">
-                <div class="tl-row">
-                  <div class="tl-label is-gt">Ground truth</div>
-                  <div class="tl-track"><span class="tl-bar is-gt" style="left: 97.38%; width: 2.11%;"></span></div>
-                  <div class="tl-time is-gt">129 – 132 s</div>
-                </div>
-                <div class="tl-row">
-                  <div class="tl-label is-pred">Image</div>
-                  <div class="tl-track"><span class="tl-bar is-pred" style="left: 97.38%; width: 2.11%;"></span></div>
-                  <div class="tl-time is-pred">129 – 132 s</div>
-                </div>
-                <div class="tl-row">
-                  <div class="tl-label is-cap">Caption</div>
-                  <div class="tl-track"><span class="tl-bar is-cap" style="left: 18.67%; width: 2.87%;"></span></div>
-                  <div class="tl-time is-cap">25 – 29 s</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="case-card is-negative">
-              <div class="case-meta">
-                <span class="tag is-danger is-light">Case 4 · Negative query</span>
-                <span class="tag is-dark is-light">Correct rejection</span>
-              </div>
-              <div class="case-title">A similar scene without the target</div>
-              <div class="case-query">“When does this person pick up a writing board and hand it to the person beside her?”</div>
-              <p class="case-note">Model response: “No matching query target is present in the video.” The tool-table setting is similar, but the person in the reference image never appears.</p>
-              <div class="case-media">
-                <figure class="ref-image">
-                  <img src="static/images/case5-ref.jpg" alt="Reference image of the queried person, who does not appear in the video.">
-                  <figcaption>Reference image</figcaption>
-                </figure>
-                <div class="video-shell">
-                  <video controls playsinline preload="metadata" poster="static/videos/case5-poster.jpg">
-                    <source src="static/videos/case5.mp4" type="video/mp4">
-                  </video>
-                </div>
-              </div>
-              <div class="event-timeline" data-case="case5" aria-label="Source video duration for the negative query; the referenced person never appears">
-                <div class="tl-row">
-                  <div class="tl-label is-src">Source time</div>
-                  <div class="tl-track"></div>
-                  <div class="tl-time is-src">0 – 31.1 s</div>
-                </div>
-              </div>
-            </div>
+      </article>
+      <article class="case-card" id="case2">
+        <div class="case-view">
+          <div class="case-copy">
+            <p class="mono">02 &nbsp; / &nbsp; Positive · Cross-domain</p>
+            <h3>Localizing the animated sandcastle’s takeoff</h3>
+            <div class="query"><img src="static/images/case2-ref.jpg" alt="Reference image of a realistic sandcastle on a beach." loading="lazy"><p>“When does this object take off on two jets of flame with the yellow and pink characters?”</p></div>
+            <p>The model matches a photograph to the animated sandcastle. Both predicted endpoints are 0.30 seconds early.</p>
+            <button type="button" class="jump" data-time="8.4"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#play"/></svg> Watch prediction</button>
+          </div>
+          <div class="clip">
+            <video aria-label="Case 2. Localizing the animated sandcastle’s takeoff" controls playsinline preload="none" width="960" height="540" poster="static/videos/case2-poster.jpg" src="static/videos/case2.mp4"></video>
+            <div aria-label="When the target appears in the source video for Case 2" class="event-timeline" data-case="case2">
+<div class="tl-row">
+<div class="tl-label is-gt">Ground truth</div>
+<button aria-label="Seek on the Ground truth timeline" class="tl-track" type="button"><span class="tl-bar is-gt" style="left:76.009%;width:1.200%"></span></button>
+<div class="tl-time is-gt">190 – 193 s</div>
+</div>
+<div class="tl-row">
+<div class="tl-label is-pred">VRef-STG</div>
+<button aria-label="Seek on the VRef-STG timeline" class="tl-track" type="button"><span class="tl-bar is-pred" style="left:75.889%;width:1.200%"></span></button>
+<div class="tl-time is-pred">189.7 – 192.7 s</div>
+</div>
+</div>
           </div>
         </div>
-      </div>
+      </article>
+      <article class="case-card" id="case3">
+        <div class="case-view">
+          <div class="case-copy">
+            <p class="mono">03 &nbsp; / &nbsp; Image vs. caption</p>
+            <h3>Two red jerseys, two different players</h3>
+            <div class="query"><img src="static/images/case3-ref.jpg" alt="Reference image of the target player in a red jersey." loading="lazy"><p>“When does the player in the reference image appear?”</p></div>
+            <p>The image finds the right player at 129–132 s. A caption describing his appearance selects another player at 25–29 s.</p>
+            <button type="button" class="jump" data-time="15.55"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#play"/></svg> Watch prediction</button>
+          </div>
+          <div class="clip">
+            <video aria-label="Case 3. Two red jerseys, two different players" controls playsinline preload="none" width="960" height="540" poster="static/videos/case3-poster.jpg" src="static/videos/case3.mp4"></video>
+            <div aria-label="When the target appears in the source video for Case 3, compared with a text-only caption" class="event-timeline" data-case="case3">
+<div class="tl-row">
+<div class="tl-label is-gt">Ground truth</div>
+<button aria-label="Seek on the Ground truth timeline" class="tl-track" type="button"><span class="tl-bar is-gt" style="left:97.381%;width:2.265%"></span></button>
+<div class="tl-time is-gt">129 – 132 s</div>
+</div>
+<div class="tl-row">
+<div class="tl-label is-pred">VRef-STG</div>
+<button aria-label="Seek on the VRef-STG timeline" class="tl-track" type="button"><span class="tl-bar is-pred" style="left:97.381%;width:2.265%"></span></button>
+<div class="tl-time is-pred">129 – 132 s</div>
+</div>
+<div class="tl-row">
+<div class="tl-label is-cap">Caption only</div>
+<button aria-label="Seek on the Caption only timeline" class="tl-track" type="button"><span class="tl-bar is-cap" style="left:18.872%;width:3.020%"></span></button>
+<div class="tl-time is-cap">25 – 29 s</div>
+</div>
+</div>
+          </div>
+        </div>
+      </article>
+      <article class="case-card" id="case5">
+        <div class="case-view">
+          <div class="case-copy">
+            <p class="mono">04 &nbsp; / &nbsp; Negative · Correct rejection</p>
+            <h3>A similar scene without the target</h3>
+            <div class="query"><img src="static/images/case5-ref.jpg" alt="Reference image of the queried person, who does not appear in the video." loading="lazy"><p>“When does this person pick up a writing board and hand it to the person beside her?”</p></div>
+            <p>The setting looks similar, but the woman in the reference image never appears. The model replies “No matching query target is present in the video.”</p>
+            <button type="button" class="jump" data-time="0"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#play"/></svg> Watch full clip</button>
+          </div>
+          <div class="clip">
+            <video aria-label="Case 4. A similar scene without the target" controls playsinline preload="none" width="960" height="540" poster="static/videos/case5-poster.jpg" src="static/videos/case5.mp4"></video>
+            <div aria-label="Source video duration for the negative query; the referenced person never appears" class="event-timeline" data-case="case5">
+<div class="tl-row">
+<div class="tl-label is-src">Source time</div>
+<button aria-label="Seek on the Source time timeline" class="tl-track" type="button"></button>
+<div class="tl-time is-src">0 – 31.1 s</div>
+</div>
+</div>
+          </div>
+        </div>
+      </article>
     </div>
   </section>
 
-  <section class="section">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered">Task &amp; Method</h2>
-      <div class="content has-text-justified">
-        <p>
-          VRef-STG takes an untrimmed video, an external reference image, and a textual event query.
-          The model must decide whether the referenced entity participates in the queried event and,
-          if so, predict the temporal interval together with bounding boxes at the interval endpoints.
-          Unlike same-recording crop protocols, our resources use <b>pixel-disjoint</b> references so that
-          grounding requires cross-source identity association rather than direct pixel matching.
-        </p>
-        <p><b>Contributions.</b></p>
-        <ol class="method-list">
-          <li>A new video task that jointly uses a visual reference and a textual event query for simultaneous temporal and spatial grounding.</li>
-          <li>VRef-STG-55K (54,844 examples with 9,141 negatives) and VRef-STG-Bench (325 positive + 325 negative cases with independently collected references).</li>
-          <li>VRef-STG-9B via supervised cold-start and reinforcement learning, plus analyses of the role of visual references.</li>
-        </ol>
-        <p>
-          We train with supervised fine-tuning on VRef-STG-55K, then RLVR. For positive samples the joint reward is
-          <code>0.7&nbsp;T + 0.3&nbsp;T·B</code>, where <code>T</code> is temporal IoU and <code>B</code> is mean endpoint-box IoU
-          (temporally gated). Backbones: Qwen3.5-9B (VRef-STG-9B) and Qwen3-VL-8B (VRef-STG-8B).
-        </p>
-      </div>
-
-      <div class="figure-frame" style="margin-top: 1.25rem;">
-        <img src="static/images/figure2-pipeline.jpg" alt="Figure 2. Overview of the VRef-STG training pipeline.">
-      </div>
-      <p class="has-text-centered" style="margin-top: 0.75rem; margin-bottom: 1.75rem;">
-        <b>Figure 2.</b> Overview of the VRef-STG training pipeline: supervised initialization, difficulty-aware selection, and reward-based refinement.
-      </p>
-
-      <div class="figure-frame">
-        <img src="static/images/figure3-reward.jpg" alt="Figure 3. Design of the temporally gated joint grounding reward.">
-      </div>
-      <p class="has-text-centered" style="margin-top: 0.75rem;">
-        <b>Figure 3.</b> Temporally gated joint grounding reward. Spatial credit is scaled by temporal overlap, so boxes at the wrong time receive no reward.
-      </p>
+  <section id="method" class="wrap chapter">
+    <div class="kicker">03 &nbsp; / &nbsp; Method</div>
+    <div class="split">
+      <h2>Learning to ground<br><em>across sources.</em></h2>
+      <div class="prose"><p>Each reference image comes from outside the target video, so the model has to recognize the entity across different views. We fine-tune Qwen3.5-9B and Qwen3-VL-8B on 54,844 samples, including 9,141 negatives. We then select samples by difficulty for reinforcement learning with verifiable rewards.</p></div>
     </div>
+    <figure class="paper-figure">
+      <a class="zoom" href="static/images/figure2-pipeline.jpg" aria-label="Enlarge Figure 2"><img src="static/images/figure2-pipeline.jpg" width="1670" height="550" loading="lazy" alt="Supervised fine-tuning on VRef-STG-55K, offline scoring and sampling, and reinforcement learning with verifiable rewards."><svg class="ico i-expand" aria-hidden="true" viewBox="0 0 24 24"><use href="#expand"/></svg></a>
+      <figcaption><b>Figure 2</b> The three training stages for VRef-STG-9B and VRef-STG-8B.</figcaption>
+    </figure>
+    <figure class="paper-figure">
+      <a class="zoom" href="static/images/figure3-reward.jpg" aria-label="Enlarge Figure 3"><img src="static/images/figure3-reward.jpg" width="1671" height="605" loading="lazy" alt="The joint grounding reward combines temporal overlap T and mean endpoint-box overlap B as 0.7 T + 0.3 T × B."><svg class="ico i-expand" aria-hidden="true" viewBox="0 0 24 24"><use href="#expand"/></svg></a>
+      <figcaption><b>Figure 3</b> The joint reward for a positive sample is <strong>0.7 T + 0.3 T × B</strong>. Temporal overlap T determines how much credit the endpoint boxes receive.</figcaption>
+    </figure>
   </section>
 
-  <section class="section" style="background: #fafbfc;">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered">Experimental Results</h2>
-      <div class="content has-text-justified">
-        <p>
-          JGS is the mean per-example product of temporal IoU and mean endpoint-box IoU.
-          VRef Score = 0.7 × mean tIoU + 0.3 × JGS. On VRef-STG-Bench, VRef-STG-9B reaches the highest JGS of
-          <b>30.57</b> (8.95% relative improvement over Gemini-3.8-Flash at 28.06). VRef-STG-8B is second in JGS at
-          <b>29.37</b>. VRef-STG-9B also achieves a VRef Score of <b>47.58</b> and correctly rejects
-          <b>99.69%</b> of negative cases; VRef-STG-8B Neg Acc is <b>100.00</b>.
-        </p>
-        <p>
-          On OmniCompass-VL, with up to 448 frames, VRef-STG-9B reaches <b>35.04</b> TG mIoU and
-          <b>38.14</b> SG mIoU, surpassing all reported open-source models. With 128 frames it reaches
-          <b>30.82%</b> TG mIoU.
-        </p>
-      </div>
-
-      <div class="results-highlight">
-        <div class="stat-card">
-          <div class="stat-value">30.57</div>
-          <div class="stat-label">JGS · VRef-STG-9B<br>(best on Bench)</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">47.58</div>
-          <div class="stat-label">VRef Score · 9B</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">99.69%</div>
-          <div class="stat-label">Neg Acc · 9B<br>(8B: 100.00)</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">35.04 / 38.14</div>
-          <div class="stat-label">OmniCompass TG / SG mIoU<br>@ ≤448 frames</div>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table class="bench-table">
-          <caption>
-            <b>Table 2.</b> Comparison with proprietary and open-source VLMs on VRef-STG-Bench and its negative subset.
-            Scores are percentages (higher is better). Bold marks the best result within proprietary models, and across open-source models including ours, for Temporal IoU, Spatial IoU, and Neg Acc.
-            Medals mark the top three distinct scores for JGS and VRef Score. “–” denotes unavailable metrics.
-          </caption>
+  <section id="results" class="band">
+    <div class="wrap chapter">
+      <div class="kicker">04 &nbsp; / &nbsp; Experimental results</div>
+      <h2>VRef-STG-Bench</h2>
+      <p class="intro">We evaluate 325 positive and 325 negative samples. VRef-STG-9B ranks first in Joint Grounding Score (JGS), with an 8.95% relative improvement over Gemini-3.8-Flash. VRef-STG-8B ranks second in JGS and achieves the best mean endpoint IoU.</p>
+      <p id="score-model" class="mono">VRef-STG-9B</p>
+      <dl class="highlights" aria-labelledby="score-model">
+        <div><dt>Joint Grounding Score</dt><dd>30.57<span>%</span></dd></div>
+        <div><dt>VRef Score</dt><dd>47.58<span>%</span></dd></div>
+        <div><dt>Negative accuracy</dt><dd>99.69<span>%</span></dd></div>
+      </dl>
+      <details class="bench" open>
+        <summary>Table 2 · Benchmark results</summary>
+        <p class="note">JGS averages the product of temporal IoU and mean endpoint IoU over valid predictions. VRef Score combines mean temporal IoU (70%) and JGS (30%). All values are percentages. Higher is better.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Benchmark results">
+          <table class="bench-table">
+          <caption class="sr">VRef-STG-Bench scores by model</caption>
           <thead>
             <tr>
               <th rowspan="2" class="col-model">Model</th>
@@ -520,7 +758,7 @@
               <td class="col-model">Gemini-3.8-Flash</td>
               <td>52.87</td><td>47.00</td><td>50.24</td><td>48.62</td>
               <td><b>100.00</b></td>
-              <td>28.06&nbsp;🥉</td><td>45.42&nbsp;🥉</td>
+              <td>28.06 <span class="medal bronze" aria-label="rank 3">3</span></td><td>45.42 <span class="medal bronze" aria-label="rank 3">3</span></td>
             </tr>
             <tr>
               <td class="col-model">Gemini-3.1-Pro-Preview</td>
@@ -535,7 +773,7 @@
             <tr>
               <td class="col-model">Qwen3.8-Flash</td>
               <td><b>57.03</b></td><td>41.99</td><td>44.24</td><td>43.12</td>
-              <td>99.38</td><td>25.24</td><td>47.50&nbsp;🥈</td>
+              <td>99.38</td><td>25.24</td><td>47.50 <span class="medal silver" aria-label="rank 2">2</span></td>
             </tr>
             <tr>
               <td class="col-model">GPT-5.5</td>
@@ -602,68 +840,613 @@
               <td class="col-model"><b>VRef-STG 8B</b></td>
               <td>51.90</td><td><b>51.04</b></td><td><b>54.39</b></td><td><b>52.72</b></td>
               <td><b>100.00</b></td>
-              <td><b>29.37</b>&nbsp;🥈</td><td>45.14</td>
+              <td><b>29.37</b> <span class="medal silver" aria-label="rank 2">2</span></td><td>45.14</td>
             </tr>
             <tr class="ours">
               <td class="col-model"><b>VRef-STG 9B</b></td>
               <td><b>54.87</b></td><td>48.53</td><td>54.18</td><td>51.35</td>
               <td>99.69</td>
-              <td><b>30.57</b>&nbsp;🥇</td><td><b>47.58</b>&nbsp;🥇</td>
+              <td><b>30.57</b> <span class="medal gold" aria-label="rank 1">1</span></td><td><b>47.58</b> <span class="medal gold" aria-label="rank 1">1</span></td>
             </tr>
           </tbody>
         </table>
-      </div>
-      <p class="has-text-centered table-note" style="margin-top: 0.75rem; margin-bottom: 1.75rem;">
-        TimeLens-8B does not output spatial boxes; LLaVA-ST uses a caption generated from the reference image.
-      </p>
-
-      <div class="figure-frame">
-        <img src="static/images/figure4-omnicompass.jpg" alt="Figure 4. Results on OmniCompass-VL.">
-      </div>
-      <p class="has-text-centered" style="margin-top: 0.75rem;">
-        <b>Figure 4.</b> Results on OmniCompass-VL. Red curves show VRef-STG-9B under increasing frame caps.
-      </p>
+        </div>
+        <p class="note">Medals mark the top three JGS and VRef Scores. Bold marks group leaders for other metrics. TimeLens-8B does not predict boxes. LLaVA-ST receives a caption of the reference image.</p>
+      </details>
     </div>
   </section>
 
-  <section class="section" id="BibTeX">
-    <div class="container is-max-desktop content">
-      <h2 class="title is-3 has-text-centered">BibTeX</h2>
-      <div class="has-text-centered" style="margin-bottom: 0.75rem;">
-        <button id="copy-bibtex" class="button is-small is-dark is-rounded" type="button">Copy</button>
+  <section id="omnicompass" class="wrap chapter">
+    <div class="kicker">05 &nbsp; / &nbsp; Frame scaling</div>
+    <div class="plot-heading">
+      <h2>OmniCompass-VL</h2>
+      <p class="intro">How much does VRef-STG-9B gain from more frames? Select a model to compare both scores at its published frame budget.</p>
+    </div>
+    <div id="explorer" hidden>
+      <div class="toolbar">
+        <div class="modes" role="group" aria-label="Query and baseline set">
+          <button type="button" data-set="main" aria-pressed="true">Text + Image <small>20</small></button>
+          <button type="button" data-set="all" aria-pressed="false">All baselines <small>36</small></button>
+          <button type="button" data-set="text" aria-pressed="false">Text only <small>28</small></button>
+        </div>
+        <button id="replay" type="button" class="button"><svg class="ico i-rewind" aria-hidden="true" viewBox="0 0 24 24"><use href="#rewind"/></svg> Replay</button>
       </div>
-      <div class="citation-block">
-        <!-- TODO: add eprint / archivePrefix / url once ARXIV_URL is available -->
-<pre id="bibtex">@article{wang2026vrefstg,
+      <div class="plot-panel">
+        <div class="legend">
+          <b><i class="stroke"></i>VRef-STG-9B</b>
+          <label><i class="stroke refline"></i><span class="sr">Compare against</span><select id="baseline"></select></label>
+          <label class="levels"><input id="levels" type="checkbox"><span id="level-count">Show all 20</span><span class="sr"> baselines</span></label>
+          <span id="setting" class="mono"></span>
+        </div>
+        <div class="plots">
+          <figure>
+            <figcaption>Temporal grounding <span>TG · mIoU (%)</span></figcaption>
+            <svg class="graph" role="img" aria-label="Temporal grounding by frame cap"></svg>
+            <div class="delta"></div>
+          </figure>
+          <figure>
+            <figcaption>Spatial grounding <span>SG · mIoU (%)</span></figcaption>
+            <svg class="graph" role="img" aria-label="Spatial grounding by frame cap"></svg>
+            <div class="delta"></div>
+          </figure>
+        </div>
+        <div class="frame-pick">
+          <span>Frame cap</span>
+          <div id="frames" role="group" aria-label="VRef-STG-9B frame cap"></div>
+          <output id="readout" aria-live="polite"></output>
+        </div>
+      </div>
+      <p class="note" id="finding"></p>
+      <details id="full-data">
+        <summary>All scores</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="OmniCompass-VL scores">
+          <table>
+            <thead><tr><th>Model</th><th>Frames</th><th>TG (%)</th><th>SG (%)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+    <figure id="omni-fallback" class="paper-figure">
+      <img src="static/images/figure4-omnicompass.jpg" width="1600" height="789" loading="lazy" alt="VRef-STG-9B improves from 17.73% to 35.04% in TG and from 25.79% to 38.14% in SG as the frame cap increases from 32 to 448.">
+      <figcaption><b>Figure 4</b> OmniCompass-VL results with text and image inputs.</figcaption>
+    </figure>
+    <p class="note">For Text + Image, each task has 820 samples. The spatial task supplies the ground-truth time interval, so its score is independent of the temporal prediction. The frame axis uses a logarithmic scale. Each horizontal dashed line shows a baseline at its own frame budget. Gains are in percentage points (pp).</p>
+  </section>
+  <section id="BibTeX" class="band">
+    <div class="wrap chapter cite">
+      <div class="kicker">06 &nbsp; / &nbsp; Citation</div>
+      <div class="cite-head"><h2>BibTeX</h2><div class="copy"><button id="copy-bibtex" type="button" class="button" aria-live="polite">Copy BibTeX</button></div></div>
+      <pre id="bibtex">@article{wang2026vrefstg,
   title={VRef-STG: Precise Spatio-Temporal Grounding with Visual Reference},
   author={Wang, Zeqing and Wei, Xinyu and Liu, Xuyang and Wang, Shihao and Cen, Kangrui and Li, Bairui and Zhang, Lei},
   year={2026},
   note={Preprint}
 }</pre>
-      </div>
     </div>
   </section>
+</main>
+<footer class="wrap"><span><b>Visual Computing Lab</b> · The Hong Kong Polytechnic University</span>
+  <span>Adapted from the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a></span>
+  <a href="#top">Back to top ↑</a>
+</footer>
+<dialog id="viewer" aria-label="Enlarged figure">
+  <button type="button" aria-label="Close figure"><svg class="ico i-close" aria-hidden="true" viewBox="0 0 24 24"><use href="#close"/></svg></button>
+  <div><img alt=""></div>
+</dialog>
+<!-- Existing source-time calibration for the four variable-speed demo clips and BibTeX copy. -->
+<script src="static/js/index.js?v=20261206e"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = (selector, parent = document) => parent.querySelector(selector);
+  const $$ = (selector, parent = document) => Array.from(parent.querySelectorAll(selector));
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (n, max = 1) => Math.min(max, Math.max(0, n));
 
-  <footer class="footer">
-    <div class="container">
-      <div class="columns is-centered">
-        <div class="column is-8 has-text-centered">
-          <div class="lab-footer-logos">
-            <img src="static/images/logo-polyu.png?v=20261206d" alt="PolyU">
-            <img src="static/images/logo-vc.png" alt="VC Lab">
-          </div>
-          <p>
-            <b>Visual Computing Lab</b>, The Hong Kong Polytechnic University
-          </p>
-          <p class="footer-credit">
-            This page was built with the
-            <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>.
-          </p>
-        </div>
-      </div>
-    </div>
-  </footer>
+  // Section navigation and one-time reveals. The article stays readable without JS.
+  const links = $$("#nav a");
+  const sections = links.map(a => $(a.hash));
+  const menu = $("#menu");
+  function showMenu(open) {
+    menu.setAttribute("aria-expanded", open);
+    $("#nav").classList.toggle("open", open);
+  }
+  menu.onclick = () => showMenu(menu.getAttribute("aria-expanded") !== "true");
+  document.addEventListener("click", event => {
+    if (!menu.contains(event.target)) showMenu(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && $("#nav").classList.contains("open")) {
+      showMenu(false);
+      menu.focus();
+    }
+  });
+  const reading = $(".read-progress");
+  let pending = false;
+  function locationChanged() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      const height = document.documentElement.scrollHeight - innerHeight;
+      const fraction = clamp(scrollY / Math.max(1, height));
+      reading.style.transform = "scaleX(" + fraction + ")";
+      const active = fraction > .995 ? sections.length - 1 :
+        sections.filter(s => s.getBoundingClientRect().top <= innerHeight * .33).length - 1;
+      links.forEach((a, i) => {
+        if (i === active) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
+      });
+    });
+  }
+  window.addEventListener("scroll", locationChanged, {passive:true});
+  window.addEventListener("resize", locationChanged);
+  document.addEventListener("toggle", locationChanged, true);
+  locationChanged();
+  if ("IntersectionObserver" in window && !reduce.matches) {
+    const enter = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("arrived");
+        enter.unobserve(entry.target);
+      }
+    }, {threshold:.06});
+    $$(".paper-figure, .split, .highlights, .case-switch, .cite-head").forEach(el => enter.observe(el));
+  }
 
-  <script src="static/js/index.js?v=20261206e"></script>
+  // Hero excerpt: only the real-time part of the first clip, from source 99.8 to 119.8 s.
+  const preview = $("#sample"), transport = $(".transport"), play = $("#play-preview");
+  const slider = $("#preview-range");
+  const begin = 5.7, end = 25.7;
+  let onScreen = false, ready = false, paused = reduce.matches || !!navigator.connection?.saveData;
+  let tick;
+  function updatePreview() {
+    const elapsed = clamp(preview.currentTime - begin, end - begin);
+    slider.value = elapsed;
+    slider.style.setProperty("--p", (100 * elapsed / (end - begin)) + "%");
+    slider.setAttribute("aria-valuetext", (99.8 + elapsed).toFixed(1) + " seconds");
+    if (preview.currentTime >= end) {
+      paused = true;
+      preview.pause();
+    }
+  }
+  function animatePreview() {
+    updatePreview();
+    if (!preview.paused) tick = requestAnimationFrame(animatePreview);
+  }
+  function checkPreview() {
+    if (!onScreen || !ready || paused || document.hidden) return preview.pause();
+    if (preview.currentTime >= end - .05) preview.currentTime = begin;
+    preview.play().catch(() => { if (onScreen && !document.hidden) paused = true; });
+  }
+  function setupPreview() {
+    if (ready) return;
+    ready = true;
+    transport.hidden = false;
+    preview.currentTime = begin;
+    checkPreview();
+  }
+  preview.addEventListener("loadedmetadata", setupPreview);
+  preview.addEventListener("play", () => {
+    play.classList.add("playing");
+    play.setAttribute("aria-label","Pause preview");
+    cancelAnimationFrame(tick);
+    animatePreview();
+  });
+  preview.addEventListener("pause", () => {
+    play.classList.remove("playing");
+    play.setAttribute("aria-label", preview.currentTime >= end - .05 ? "Replay preview" : "Play preview");
+    cancelAnimationFrame(tick);
+  });
+  preview.addEventListener("seeked", updatePreview);
+  play.onclick = () => {
+    paused = !preview.paused;
+    if (!paused) onScreen = true;
+    checkPreview();
+  };
+  slider.oninput = () => {
+    preview.currentTime = begin + Number(slider.value);
+    updatePreview();
+  };
+  document.addEventListener("visibilitychange", checkPreview);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.intersectionRatio > .25;
+      checkPreview();
+    }, {threshold:[0,.26]}).observe(preview);
+  } else onScreen = true;
+  if (preview.readyState >= 1) setupPreview();
+
+  // Preserve each demo's source-time map, pausing hidden clips when switching examples.
+  const switcher = $(".case-switch");
+  const demos = $$(".case-card");
+  function selectCase(index, animate) {
+    $$("button", switcher).forEach((button, i) => button.setAttribute("aria-pressed", index === i));
+    demos.forEach((demo, i) => {
+      demo.hidden = index !== i;
+      demo.classList.toggle("fresh", animate && !demo.hidden);
+      if (demo.hidden) $("video", demo).pause();
+    });
+    locationChanged();
+  }
+  $$("button", switcher).forEach((button,i) => button.onclick = () => selectCase(i,true));
+  demos.forEach(demo => {
+    const video = $("video", demo);
+    const jump = $(".jump", demo);
+    jump.onclick = () => {
+      video.currentTime = Number(jump.dataset.time);
+      video.play().catch(() => video.focus());
+    };
+    video.addEventListener("play", () => preview.pause());
+    // Pointer position is handled by the source-time calibration script.
+    // Keyboard activation seeks to the corresponding event, including the caption baseline.
+    $$(".tl-track", demo).forEach(track => track.addEventListener("click", event => {
+      if (event.detail !== 0) return;
+      const bar = $(".tl-bar",track);
+      const box = track.getBoundingClientRect();
+      const left = bar ? bar.getBoundingClientRect().left : box.left;
+      track.dispatchEvent(new MouseEvent("click",{clientX:Math.ceil(left),detail:1}));
+    }));
+  });
+  switcher.hidden = false;
+  selectCase(0, false);
+
+  const dialog = $("#viewer");
+  if (dialog.showModal) {
+    $$(".zoom").forEach(a => a.onclick = event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      const img = $("img", dialog);
+      img.src = a.href;
+      img.alt = $("img",a).alt;
+      dialog.showModal();
+      $("div", dialog).scrollLeft = 0;
+    });
+    dialog.onclick = event => { if (event.target.tagName !== "IMG") dialog.close(); };
+  }
+
+  // OmniCompass-VL: values from the eight embedded chart workbooks in Figs. 4, C1 and C2.
+  // Curves: [frame cap, TG %, SG %]. Baselines: [model, frames, TG %, SG %, in Fig. 4?].
+  const data = {
+    all: {
+      curve: [[32, 17.73, 25.79], [64, 24.41, 31.89], [128, 30.82, 36.32], [448, 35.04, 38.14]],
+      models: [
+        ["Gemini-3.8-Flash", 64, 33.5, 41.8, 1],
+        ["Qwen3.8-Max", 64, 32.2, 34],
+        ["GPT-6-Astra", 49, 31.7, 38.3, 1],
+        ["Seed-2.0-Pro", 64, 30.9, 35.3],
+        ["Qwen3.8-Flash", 64, 30.6, 29.3],
+        ["GPT-5.6-Sol", 49, 30.5, 33.8, 1],
+        ["Seed-2.1-Turbo", 64, 30.2, 36.3],
+        ["Seed-2.1-Pro", 64, 29.9, 39.6],
+        ["Qwen3.5-122B-A10B", 64, 29.1, 25.2],
+        ["Qwen3.5-397B-A17B", 64, 28.7, 33.7, 1],
+        ["Kimi-K3", 64, 27.7, 35.2, 1],
+        ["GPT-5.5", 49, 27.5, 26.3, 1],
+        ["Gemini-3.1-Pro", 64, 26.6, 37.3],
+        ["GPT-5.6-Terra", 49, 26.3, 26.6, 1],
+        ["Qwen3-VL-235B-A22B", 64, 26, 25, 1],
+        ["GPT-5.6-Luna", 49, 24.8, 33.1, 1],
+        ["GLM-5.3-Flash", 64, 24.4, 23.5, 1],
+        ["MiMo-V2.5", 64, 20.8, 22.3, 1],
+        ["DeepSeek-V4.1-Flash", 64, 19.4, 17.9, 1],
+        ["Qwen3.8-27B", 32, 22.2, 25.4, 1],
+        ["Qwen3.5-27B", 32, 21.1, 19.1],
+        ["Qwen3.6-27B", 32, 20.4, 22.2],
+        ["Qwen3.6-35B-A3B", 32, 19.7, 26.4, 1],
+        ["Qwen3.5-35B-A3B", 32, 18.7, 21.9, 1],
+        ["TimeLens2-8B", 32, 18.5, 8, 1],
+        ["TimeLens-8B", 32, 18.1, 8.7, 1],
+        ["Qwen3.5-9B", 32, 16.6, 22.3, 1],
+        ["Qwen3.5-4B", 32, 15.3, 17.1, 1],
+        ["Qwen3-VL-30B-A3B", 32, 14.9, 19.6],
+        ["Qwen3-VL-8B", 32, 13.9, 19.3, 1],
+        ["Keye-VL-2.0-30B-A3B", 32, 13.7, 12.2],
+        ["InternVL3.5-38B", 32, 13.6, 2.5],
+        ["Qwen3-VL-4B", 32, 13, 12.2],
+        ["LLaVA-OneVision-2-8B", 32, 11.2, 6.7],
+        ["LLaVA-Video-7B", 32, 3.1, 0.5],
+        ["LLaVA-OneVision-7B", 32, 2.4, 1.6]
+      ]
+    },
+    text: {
+      curve: [[64, 26.53, 33.22], [128, 32.78, 36.43], [448, 37.68, 38.96]],
+      models: [
+        ["Gemini-4-Argon", 64, 35.6, 44.2],
+        ["Gemini-3.8-Flash", 64, 32.6, 37.7],
+        ["GPT-6-Astra", 49, 30.9, 37.8],
+        ["Qwen3.8-Max", 64, 30.7, 33.9],
+        ["Seed-2.0-Pro-260215", 64, 30.6, 34.9],
+        ["Seed-2.1-Turbo-260628", 64, 30.5, 36.3],
+        ["Qwen3.5-122B-A10B", 64, 29.7, 25.2],
+        ["Qwen3.8-Flash", 64, 29.5, 28.8],
+        ["Seed-2.1-Pro-260915", 64, 29.3, 40.6],
+        ["Qwen3.5-397B-A17B", 64, 28.6, 33.4],
+        ["Qwen3-VL-235B-A22B", 64, 28.5, 26],
+        ["GPT-5.6-Sol", 49, 27.2, 34.8],
+        ["Kimi-K3", 64, 27.1, 33.3],
+        ["GPT-5.5", 49, 26, 26.4],
+        ["Gemini-3.1-Pro", 64, 25.6, 36.5],
+        ["GLM-5.3-Flash", 64, 25.5, 22.9],
+        ["GPT-5.6-Luna", 49, 24.7, 32.2],
+        ["GPT-5.6-Terra", 49, 24.1, 26.3],
+        ["MiMo-V2.5", 64, 21.6, 21.9],
+        ["TimeLens-8B", 32, 21.4, 8.2],
+        ["TimeLens2-8B", 32, 20.8, 9.1],
+        ["Qwen3.8-27B", 32, 20.3, 23.9],
+        ["Qwen3.5-9B", 32, 20.2, 22.3],
+        ["Qwen3.6-35B-A3B", 32, 19.8, 26.8],
+        ["Qwen3.5-35B-A3B", 32, 19.5, 21.2],
+        ["Qwen3.5-4B", 32, 19.5, 18.9],
+        ["DeepSeek-V4.1-Flash", 64, 19.1, 18.1],
+        ["Qwen3-VL-8B", 32, 16.3, 20.4]
+      ]
+    }
+  };
+  const panels = {
+    main: {label:"Fig. 4 · Text + Image", low:[10,5], finding:"At 448 frames, VRef-STG-9B reaches 35.04% on TG and 38.14% on SG. Its TG score is 1.54 percentage points above Gemini-3.8-Flash at 64 frames."},
+    all: {label:"Fig. C1 · Text + Image", low:[0,0], finding:"At 64 frames, VRef-STG-9B surpasses all 17 smaller open-source baselines evaluated at 32 frames on both tasks. The other 19 models use 49 or 64 frames."},
+    text: {label:"Fig. C2 · Text only", low:[15,5], finding:"With text alone, increasing the frame cap from 64 to 448 improves TG by 11.15 percentage points and SG by 5.74 points."}
+  };
+  const chart = $("#explorer");
+  const graphs = $$(".graph", chart);
+  const compare = $("#baseline");
+  const showLevels = $("#levels");
+  const frames = $("#frames");
+  const output = $("#readout");
+  const table = $("#full-data tbody");
+  const replay = $("#replay");
+  let mode = "main", curve, models, current, drawings, selected = 0;
+  let anim = 0, started = false;
+  const fmt = n => n.toFixed(2);
+  const frameNames = ["TG","SG"];
+  const svgEl = (tag, attrs, parent, content) => {
+    const child = document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for (const [name, value] of Object.entries(attrs)) child.setAttribute(name,value);
+    if (content !== undefined) child.textContent = content;
+    parent.append(child);
+    return child;
+  };
+  function draw(svg, j) {
+    const width = Math.round(svg.getBoundingClientRect().width);
+    const height = Math.round(svg.getBoundingClientRect().height);
+    const left = 49, right = width - 30, top = 19, bottom = height - 31;
+    const low = panels[mode].low[j], high = [40,45][j];
+    const first = curve[0], last = curve[curve.length-1];
+    const x = cap => left + (right-left) * Math.log(cap/first[0]) / Math.log(last[0]/first[0]);
+    const y = score => bottom - (score-low) * (bottom-top)/(high-low);
+    const points = curve.map(row => [x(row[0]),y(row[j+1])]);
+    const path = "M" + points.map(pair=>pair.join(",")).join(" L");
+    svg.replaceChildren();
+    svg.setAttribute("viewBox","0 0 "+width+" "+height);
+    const node = (tag, attrs, text) => svgEl(tag, attrs, svg, text);
+    node("title", {}, frameNames[j]+" mIoU. "+curve.map(r=>r[0]+" frames, "+fmt(r[j+1])+"%").join(". ")+". "+models[selected][0]+", "+models[selected][j+2].toFixed(1)+"%.");
+    const defs = node("defs",{});
+    const wash = svgEl("linearGradient",{id:"wash"+j,x1:0,x2:0,y1:0,y2:1},defs);
+    svgEl("stop",{offset:"0%","stop-color":"#d9294b","stop-opacity":.13},wash);
+    svgEl("stop",{offset:"100%","stop-color":"#d9294b","stop-opacity":0},wash);
+    const trim = svgEl("clipPath",{id:"trim"+j},defs);
+    const clip = svgEl("rect",{x:left-5,y:0,width:right-left+10,height},trim);
+    for (let n=low;n<=high;n+=5) {
+      const v = y(n);
+      node("line",{x1:left-9,y1:v,x2:right+9,y2:v,stroke:n===low?"#bdc6cf":"#e7ebef"});
+      node("text",{x:left-25,y:v+4,"text-anchor":"end"},n);
+    }
+    // Scores at different published budgets are reference levels, never sampled curves.
+    const baseY = models[selected][j+2];
+    if (showLevels.checked) {
+      models.forEach((m,k) => {
+        if (k===selected) return;
+        const level = y(m[j+2]);
+        const line = node("line",{x1:left-9,x2:right+9,y1:level,y2:level,stroke:"#097574","stroke-opacity":.21,"stroke-dasharray":"3 5"});
+        svgEl("title",{},line,m[0]+" · "+m[1]+" frames · "+m[j+2].toFixed(1)+"%");
+      });
+    }
+    node("line",{x1:left-9,x2:right+9,y1:y(baseY),y2:y(baseY),stroke:"#087a78","stroke-width":1.7,"stroke-dasharray":"6 5"});
+    node("circle",{cx:right+9,cy:y(baseY),r:3,fill:"#087a78"});
+    const layer = node("g",{"clip-path":"url(#trim"+j+")"});
+    svgEl("path",{d:path+" V"+bottom+" H"+left+" Z",fill:"url(#wash"+j+")"},layer);
+    svgEl("path",{d:path,fill:"none",stroke:"#ce2546","stroke-width":3.2,"stroke-linejoin":"round","stroke-linecap":"round"},layer);
+    const pins = points.map(([cx,cy],i) => {
+      const guide = node("line",{x1:cx,x2:cx,y1:cy,y2:bottom,class:"vert"});
+      const label = node("text",{x:cx,y:bottom+21,"text-anchor":"middle"},curve[i][0]);
+      const pin = node("g",{class:"pin"});
+      const ring = svgEl("circle",{cx,cy,r:11,fill:"#ce2546","fill-opacity":.13},pin);
+      svgEl("circle",{cx,cy,r:5,fill:"#ce2546",stroke:"white","stroke-width":2},pin);
+      const moveBelow = (cy-y(baseY)>4 && cy-y(baseY)<28 && cy<bottom-24);
+      svgEl("text",{x:cx,y:cy+(moveBelow?23:-14),"text-anchor":"middle",class:"value"},pin,fmt(curve[i][j+1]));
+      return {pin,guide,label,ring};
+    });
+    const tracer = node("g",{fill:"#ce2546","pointer-events":"none"});
+    svgEl("circle",{r:10,"fill-opacity":.13},tracer);
+    svgEl("circle",{r:4},tracer);
+    const change = $("div.delta",svg.parentNode);
+    change.innerHTML = '<div><b>+'+fmt(last[j+1]-first[j+1])+' pp</b> · '+first[0]+' → '+last[0]+' frames</div><span>Baseline '+baseY.toFixed(1)+'%</span>';
+    return {svg,points,pins,tracer,clip,left,right};
+  }
+
+  // Advance along the measured segments. Only report a score when its actual cap is reached.
+  function showPoint(index) {
+    current = index;
+    drawings.forEach(({pins}) => pins.forEach(({pin,ring,label,guide},i) => {
+      const focus = index === i;
+      ring.setAttribute("r",focus?11:0);
+      label.classList.toggle("active",focus);
+      guide.setAttribute("class",focus?"focusline":"vert");
+    }));
+    $$("button",frames).forEach((btn,i) => btn.setAttribute("aria-pressed",i === index));
+    const [cap,tg,sg] = curve[index];
+    output.innerHTML = "<span>"+cap+" frames</span><span>TG <b>"+fmt(tg)+"%</b></span><span>SG <b>"+fmt(sg)+"%</b></span>";
+  }
+  function reveal(t) {
+    const count = drawings[0].points.length-1;
+    const cursor = t * count;
+    const i = Math.min(Math.floor(cursor),count-1);
+    const u = cursor-i;
+    const fraction = u*u*(3-2*u);
+    for (const {points,pins,tracer,clip,left} of drawings) {
+      const [x0,y0] = points[i], [x1,y1] = points[i+1];
+      const x = x0 + (x1-x0)*fraction;
+      const y = y0 + (y1-y0)*fraction;
+      clip.setAttribute("width", x-left+(t===1?10:5));
+      tracer.setAttribute("transform","translate("+x+" "+y+")");
+      tracer.setAttribute("opacity",t===1?0:1);
+      pins.forEach(({pin,guide},k) => {
+        const visible = k<=cursor+.00001;
+        pin.style.opacity = guide.style.opacity = visible ? 1 : 0;
+      });
+    }
+  }
+  function stop() {
+    cancelAnimationFrame(anim);
+    anim = 0;
+    if (drawings) reveal(1);
+  }
+  function playCurve() {
+    started = true;
+    stop();
+    if (reduce.matches) {
+      showPoint(curve.length-1);
+      return;
+    }
+    const start = performance.now();
+    const duration = (curve.length-1)*880;
+    showPoint(0);
+    reveal(0);
+    function frame(now) {
+      const t = clamp((now-start)/duration);
+      reveal(t);
+      const i = Math.floor(t*(curve.length-1));
+      if (current !== i) showPoint(i);
+      anim = t<1 ? requestAnimationFrame(frame) : 0;
+    }
+    anim = requestAnimationFrame(frame);
+  }
+  function render() {
+    stop();
+    drawings = graphs.map(draw);
+    showPoint(current);
+    reveal(started || reduce.matches ? 1 : 0);
+  }
+  function pickBaseline(index) {
+    selected = index;
+    compare.selectedIndex = selected;
+    $$(".baseline-row",table).forEach((row,i) => {
+      row.classList.toggle("selected",i===selected);
+      $("button",row).setAttribute("aria-pressed", i===selected);
+    });
+    started = true;
+    render();
+  }
+  function chooseSet(key) {
+    const prior = models?.[selected]?.[0];
+    mode = key;
+    const src = mode==="text" ? data.text : data.all;
+    curve = src.curve;
+    current = curve.length-1;
+    models = src.models.filter(row=>mode!=="main" || row[4]);
+    showLevels.checked = mode==="all";
+    $("#level-count").textContent = "Show all "+models.length;
+    selected = Math.max(0,models.findIndex(row=>row[0]===prior));
+    $$(".modes button").forEach(btn => btn.setAttribute("aria-pressed",key===btn.dataset.set));
+    $("#setting").textContent = panels[key].label;
+    $("#finding").textContent = panels[key].finding;
+    $("#full-data summary").textContent = "All scores · "+models.length+" baselines";
+    compare.replaceChildren();
+    table.replaceChildren();
+    frames.replaceChildren();
+    curve.forEach(([cap,tg,sg],i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = cap;
+      button.setAttribute("aria-label",cap+" frames");
+      button.onclick = () => {started = true;stop();showPoint(i);};
+      frames.append(button);
+      const row = table.insertRow();
+      row.className = "ours";
+      ["VRef-STG-9B", cap, fmt(tg), fmt(sg)].forEach(v=>row.insertCell().textContent=v);
+    });
+    models.forEach(([name,cap,tg,sg],i) => {
+      compare.add(new Option(name+" · "+cap+" frames",i,false,i===selected));
+      const row = table.insertRow();
+      row.className = "baseline-row"+(i===selected?" selected":"");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = name;
+      button.setAttribute("aria-label","Compare against "+name);
+      button.setAttribute("aria-pressed",i===selected);
+      button.onclick = () => {
+        pickBaseline(i);
+        compare.focus({preventScroll:true});
+        $(".plot-panel").scrollIntoView({block:"start"});
+      };
+      row.insertCell().append(button);
+      [cap,tg.toFixed(1),sg.toFixed(1)].forEach(v=>row.insertCell().textContent=v);
+    });
+    $("#full-data .table-wrap").scrollTop = 0;
+    render();
+  }
+
+  function inspectPoint(event, j) {
+    const {points,svg} = drawings[j];
+    const x = event.clientX-svg.getBoundingClientRect().left;
+    const index = points.reduce((near,p,k) => Math.abs(p[0]-x)<Math.abs(points[near][0]-x)?k:near,0);
+    started = true;
+    if (anim) stop();
+    if (index !== current) showPoint(index);
+  }
+  function replayInView() {
+    const plots = $(".plots");
+    if (plots.getBoundingClientRect().bottom > innerHeight) plots.scrollIntoView({block:"nearest"});
+    playCurve();
+  }
+  $$(".modes button").forEach(btn => btn.onclick = () => {chooseSet(btn.dataset.set);replayInView();});
+  graphs.forEach((svg,j) => {
+    svg.addEventListener("pointermove", event => {
+      if (event.pointerType==="mouse" && !anim && started) inspectPoint(event,j);
+    });
+    svg.addEventListener("click",event => inspectPoint(event,j));
+  });
+  replay.onclick = replayInView;
+  showLevels.onchange = () => {started = true;render();};
+  compare.onchange = () => pickBaseline(compare.selectedIndex);
+  chart.hidden = false;
+  chooseSet("main");
+  $("#omni-fallback").hidden = true;
+  if ("IntersectionObserver" in window && !reduce.matches) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        if (!started) playCurve();
+        observer.disconnect();
+      }
+    },{threshold:.45});
+    observer.observe($(".plots"));
+  } else {
+    started = true;
+    render();
+  }
+  let lastSize = "";
+  function resizeGraphs() {
+    const size = graphs[0].clientWidth + "x" + graphs[0].clientHeight;
+    if (lastSize && size !== lastSize) render();
+    lastSize = size;
+  }
+  resizeGraphs();
+  if (window.ResizeObserver) new ResizeObserver(resizeGraphs).observe(graphs[0]);
+  else window.addEventListener("resize",resizeGraphs);
+  reduce.addEventListener?.("change",() => {
+    if (reduce.matches) {
+      paused = true;
+      preview.pause();
+      started = true;
+      stop();
+      showPoint(curve.length-1);
+    }
+  });
+  window.addEventListener("beforeprint", () => {started = true;render();});
+})();
+
+</script>
 </body>
 </html>
