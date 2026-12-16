@@ -39,19 +39,18 @@ img,video {display:block;max-width:100%;height:auto}
 .i-out {width:.91em;height:.91em}
 .mast {position:sticky;top:0;z-index:9;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
 .read-progress {position:absolute;inset:auto 0 -1px;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
-.bar,.brand,nav,nav a,.source,.button,.resources a,.upcoming,.quick,.eyebrow,.jump,.copy {display:flex;align-items:center}
+.bar,.brand,nav,nav a,.button,.resources a,.upcoming,.quick,.eyebrow,.jump,.copy {display:flex;align-items:center}
 .bar {height:76px;gap:clamp(24px,3vw,60px)}
 .brand {gap:16px;margin-right:auto}
 .brand img:first-child {width:185px}
 .brand img+img {height:42px;width:auto}
 nav {height:100%;gap:clamp(17px,2.3vw,36px)}
-nav a,.source {font-weight:550;font-size:14px;gap:6px}
+nav a {font-weight:550;font-size:14px;gap:6px}
 nav a {height:100%;color:#48515b;position:relative}
 nav a:after {content:"";position:absolute;bottom:-1px;height:2px;width:100%;background:var(--accent);transform:scaleX(0);transition:transform .24s}
 nav a[aria-current]:after,nav a:hover:after {transform:scaleX(1)}
 nav a:hover,nav a[aria-current],.resources a:hover,footer a:hover,.jump:hover {color:var(--accent)}
 nav .ico {color:var(--accent);height:15px;width:15px}
-.source {gap:9px;border:1px solid #d6dade;border-radius:30px;padding:8px 16px}
 .source:hover {background:var(--ink);border-color:var(--ink);color:white}
 .i-git {width:18px;height:18px}
 #menu {display:none}
@@ -73,7 +72,8 @@ sup {color:var(--accent);font-size:.67em;font-weight:550;line-height:0}
 .affils {font-size:14px;margin-top:11px}
 .affils span {white-space:nowrap}
 .credits {font-size:12px;margin-top:5px;gap:16px}
-.quick {margin-top:28px;gap:10px;flex-wrap:wrap}
+.quick {margin-top:28px;gap:clamp(5px,.65vw,10px);flex-wrap:wrap;container-type:inline-size}
+.quick .button {white-space:nowrap}
 .button,.jump {justify-content:center;font-size:14px;font-weight:580;gap:9px;border-radius:28px;padding:10px 18px;min-height:44px;letter-spacing:-.01em}
 .button {background:white;box-shadow:inset 0 0 0 1px #d6dbe1;transition:color .18s,transform .22s,box-shadow .22s,background .22s}
 .button .i-plot {color:var(--accent)}
@@ -209,6 +209,77 @@ tbody tr:hover td {background:#f1f5f8}
 #full-data button:hover {text-decoration:underline}
 #full-data .selected td {background:#e6f4f3;font-weight:600}
 
+/* Table 1 · capability comparison from the paper */
+.comparison {margin-top:clamp(44px,5vw,76px);border-top:1px solid var(--line);padding-top:clamp(36px,4vw,58px);display:grid;grid-template-columns:34% minmax(0,1fr);column-gap:5.2%;grid-template-rows:auto 1fr;align-items:start}
+.t1-intro .kicker {margin-bottom:14px}
+.t1-intro h3 {font-size:clamp(27px,2.7vw,40px);letter-spacing:-.048em}
+.t1-intro p {margin-top:16px;line-height:1.6;font-size:clamp(16px,1.18vw,18px);color:#47505b}
+.t1-intro strong {color:var(--ink)}
+.t1-key,.t1-key span,.t1-value {display:flex;align-items:center}
+.t1-key {margin-block:22px;gap:10px 15px;flex-wrap:wrap;font-size:13px;color:#444d59}
+.t1-key span {gap:5px}
+.t1-icon {width:21px;height:21px;flex:none;vertical-align:middle}
+.t1-key .t1-icon {width:18px;height:18px}
+#t1-defs {font-size:14px;color:var(--muted);line-height:1.53}
+#t1-defs div {display:grid;grid-template-columns:4.2em 1fr;padding:12px 0;border-top:1px solid var(--line)}
+#t1-defs dt {color:var(--ink);font-weight:600}
+.t1-scroll {grid-row:1 / 3;grid-column:2;overflow:auto;border:1px solid var(--line);border-radius:16px;min-width:0;width:100%}
+.t1-table {font-size:14px;line-height:1.35}
+.t1-table :is(th,td) {padding:8px 5px;text-align:center;min-width:10%}
+.t1-table thead th {padding-block:13px;font-size:13px;background:#eef1f4}
+.t1-table tr>th:first-child {padding-left:21px;text-align:left}
+.t1-table tr>:last-child {padding-right:18px}
+.t1-table tr>th[scope=row] {font-weight:520;width:31%}
+.t1-table .t1-band th {background:#f8f9fb;color:#505c6a;font-size:13px;padding-block:9px;font-weight:600}
+.t1-value {font-weight:500;justify-content:center;gap:4px;font-size:13px}
+.t1-cite {font-size:.82em;color:var(--fine);margin-left:3px;font-weight:400;cursor:help}
+.t1-table tbody:not(:last-child) tr:last-child td {border-bottom:1px solid #e9ecf0}
+.t1-table tbody:not(.t1-ours) tr:hover :is(th[scope=row],td) {background:#f4f7f8}
+.t1-ours tr>:is(th,td) {background:var(--tint);padding-block:13px;color:var(--accent);border-bottom:0}
+.t1-ours tr>th[scope=row] {font-weight:700;box-shadow:inset 3px 0 var(--accent)}
+.t1-ours th span {font-weight:500}
+@media (max-width:1100px) {
+  .comparison {grid-template-columns:36% minmax(0,1fr);column-gap:4%}
+  .t1-key {gap:9px 12px}
+  .t1-table tr>th:first-child {padding-left:14px}
+  .t1-table tr>:last-child {padding-right:13px}
+}
+@media (max-width:940px) {
+  .comparison {grid-template-columns:minmax(0,1fr);grid-template-rows:auto;row-gap:22px}
+  .t1-scroll {grid-column:auto;grid-row:auto}
+  .t1-intro h3 {font-size:clamp(25px,4.2vw,34px)}
+  .t1-intro p {margin-top:10px}
+  .t1-key {margin:17px 0 0;gap:9px 18px}
+  #t1-defs {display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+}
+@media (max-width:600px) {
+  .comparison {row-gap:17px}
+  .t1-key {gap:8px 12px;font-size:12px}
+  .t1-key .t1-icon {width:16px;height:16px}
+  .t1-key span {gap:4px}
+  .t1-scroll {border-radius:12px}
+  .t1-table {font-size:clamp(11px,3.25vw,14px)}
+  .t1-table :is(th,td) {padding:8px 2px}
+  .t1-table thead th,.t1-table .t1-band th {font-size:clamp(11px,3vw,13px)}
+  .t1-table thead th {padding-block:10px}
+  .t1-table tr>th:first-child {padding-left:10px}
+  .t1-table tr>:last-child {padding-right:8px}
+  .t1-cite {margin-left:0;font-size:.8em}
+  .t1-value {gap:1px;font-size:11px}
+  .t1-table .t1-icon {width:clamp(15px,4.45vw,20px);height:clamp(15px,4.45vw,20px)}
+  #t1-defs {display:block;font-size:13px}
+}
+@media (max-width:400px) {
+  .t1-key {font-size:11.5px;gap:6px 9px}
+  .t1-table tr>th:first-child {padding-left:7px}
+  .t1-table tr>:last-child {padding-right:6px}
+}
+@media (max-width:349px) {
+  .t1-key {gap:6px 9px;font-size:11px}
+  .t1-key span {gap:2px}
+  .t1-key .t1-icon {width:14px;height:14px}
+}
+
 /* OmniCompass · interactive publication figure */
 #omnicompass {padding-top:clamp(42px,6vh,80px)}
 .plot-heading {display:flex;align-items:center;justify-content:space-between;gap:36px;margin-bottom:26px}
@@ -300,7 +371,6 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
 @media (max-width:975px) {
   .bar {height:65px;gap:12px}
   html {scroll-padding-top:65px}
-  .source {padding:7px 12px;font-size:13px}
   #menu {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:38px;height:40px}
   #menu span {width:20px;height:1.5px;background:var(--ink);transition:transform .2s}
   #menu[aria-expanded=true] span:first-child {transform:translateY(3.25px) rotate(45deg)}
@@ -312,7 +382,6 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
   .wordmark {font-size:clamp(62px,8vw,82px);margin:16px 0}
   .subtitle {font-size:23px}
   .affils {display:grid}
-  .quick .button {font-size:13px;gap:6px;padding:10px 13px}
   .preview figcaption {padding:16px 18px;gap:12px}
   .ref-print {margin-top:-40px;flex-basis:24%}
   .question {font-size:14px}
@@ -380,8 +449,6 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
   .brand img:first-child {width:133px}
   .brand img+img {height:30px}
   .bar {gap:5px;height:60px}
-  .source {font-size:12px;gap:6px;padding:8px 12px}
-  .source .i-out {display:none}
   .i-git {height:15px;width:15px}
   .eyebrow,.kicker {font-size:11px}
   .subtitle {font-size:clamp(22px,5.9vw,28px);line-height:1.23}
@@ -450,7 +517,6 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
   .brand img+img {height:26px}
   .affils {font-size:13px}
   .quick {gap:6px}
-  .quick .button {padding-inline:11px;font-size:12px}
   .resources a {gap:5px;font-size:12px}
   .resources a .i-out {width:10px}
   .ref-print {margin-top:0}
@@ -463,6 +529,17 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
   #frames button {padding:9px}
   .toolbar {gap:7px}
   .cue {display:none}
+}
+@container (max-width:490px) {
+  .quick .button {padding-inline:13px;gap:6px;font-size:13px}
+}
+@container (max-width:423px) {
+  .quick .i-out,.quick .i-right {display:none}
+  .quick .button {padding-inline:10px;font-size:12px;gap:5px;flex:1}
+}
+@container (max-width:340px) {
+  .quick .button {padding-inline:6px;gap:4px}
+  .quick .i-plot,.quick .i-play {display:none}
 }
 @media (prefers-reduced-motion:reduce) {
   html {scroll-behavior:auto}
@@ -496,6 +573,12 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
   <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
   <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <!-- Table 1 · Web versions of the five icons from the paper. -->
+  <symbol id="t1-image" viewBox="0 0 72 72"><image width="72" height="72" href="data:image/webp;base64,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"/></symbol>
+  <symbol id="t1-text" viewBox="0 0 72 72"><image width="72" height="72" href="data:image/webp;base64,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"/></symbol>
+  <symbol id="t1-full" viewBox="0 0 72 72"><image width="72" height="72" href="data:image/webp;base64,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"/></symbol>
+  <symbol id="t1-half" viewBox="0 0 72 72"><image width="72" height="72" href="data:image/webp;base64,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"/></symbol>
+  <symbol id="t1-zero" viewBox="0 0 72 72"><image width="72" height="72" href="data:image/webp;base64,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"/></symbol>
 </svg>
 <header class="mast">
   <div class="wrap bar">
@@ -511,7 +594,6 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
       <a href="#omnicompass"><svg class="ico i-plot" aria-hidden="true" viewBox="0 0 24 24"><use href="#plot"/></svg>OmniCompass</a>
       <a href="#BibTeX">BibTeX</a>
     </nav>
-    <a class="source" href="https://github.com/PolyU-VCLab/VRef-STG" target="_blank" rel="noopener"><svg class="ico i-git" aria-hidden="true" viewBox="0 0 24 24"><use href="#git"/></svg> GitHub <svg class="ico i-out" aria-hidden="true" viewBox="0 0 24 24"><use href="#out"/></svg></a>
     <button type="button" id="menu" aria-expanded="false" aria-label="Sections" aria-controls="nav"><span></span><span></span></button>
   </div>
   <div class="read-progress"></div>
@@ -535,6 +617,7 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
         <div class="affils"><span><sup>1</sup> The Hong Kong Polytechnic University</span> <span><sup>2</sup> OPPO Research Institute</span></div>
         <p class="credits"><span>* Equal contribution</span><span>† Corresponding author</span></p>
         <div class="quick">
+          <a class="button source" href="https://github.com/PolyU-VCLab/VRef-STG" target="_blank" rel="noopener"><svg class="ico i-git" aria-hidden="true" viewBox="0 0 24 24"><use href="#git"/></svg> GitHub <svg class="ico i-out" aria-hidden="true" viewBox="0 0 24 24"><use href="#out"/></svg></a>
           <a class="button primary" href="#demos"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#play"/></svg> Watch demos</a>
           <a class="button" href="#omnicompass"><svg class="ico i-plot" aria-hidden="true" viewBox="0 0 24 24"><use href="#plot"/></svg> OmniCompass <svg class="ico i-right" aria-hidden="true" viewBox="0 0 24 24"><use href="#right"/></svg></a>
         </div>
@@ -583,6 +666,139 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
       <a class="zoom" href="static/images/figure1-teaser.jpg" aria-label="Enlarge Figure 1"><img src="static/images/figure1-teaser.jpg" width="1666" height="512" loading="lazy" alt="Two women fit a text description, but a separate photograph identifies which woman picks up her coffee."><svg class="ico i-expand" aria-hidden="true" viewBox="0 0 24 24"><use href="#expand"/></svg></a>
       <figcaption><b>Figure 1</b> A visual reference distinguishes two people who both fit the text query.</figcaption>
     </figure>
+    <section class="comparison" id="table1" aria-labelledby="comparison-title">
+      <div class="t1-intro">
+        <div class="kicker">Table 1 &nbsp; / &nbsp; Comparison</div>
+        <h3 id="comparison-title">Video grounding methods</h3>
+        <p>Among these methods, only <strong>VRef-STG</strong> combines a pixel-disjoint reference image and a text query to predict the event interval and both endpoint boxes in one response.</p>
+        <div class="t1-key" aria-label="Table 1 symbols"><span><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-image"/></svg>Image</span><span><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-text"/></svg>Text</span><span><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg>Full</span><span><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-half"/></svg>Partial</span><span><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg>None</span></div>
+      </div>
+      <div class="t1-scroll" role="region" aria-labelledby="comparison-title" tabindex="0">
+        <table class="t1-table" aria-describedby="t1-defs">
+          <caption class="sr">Table 1. Comparison of existing video grounding methods</caption>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">Query</th>
+              <th scope="col" title="Visual reference">V-Ref</th>
+              <th scope="col" title="Temporal grounding">TG</th>
+              <th scope="col" title="Spatial grounding">SG</th>
+              <th scope="col" title="Joint grounding">Joint</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="t1-band"><th scope="rowgroup" colspan="6">Specialized Grounding Architectures</th></tr>
+            <tr>
+              <th scope="row">VQLoC <span class="t1-cite" title="Single-stage visual query localization in egocentric videos (2023)">[22]</span></th>
+              <td><span class="t1-value" role="img" aria-label="Image query" title="Image query"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-image"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Reference with direct visual correspondence" title="Reference with direct visual correspondence"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-half"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Limited temporal localization" title="Limited temporal localization"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-half"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Spatial localization" title="Spatial localization"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No joint output" title="No joint output"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+            </tr>
+            <tr>
+              <th scope="row">RELOCATE <span class="t1-cite" title="Relocate: A simple training-free baseline for visual query localization using region-based representations (2025)">[25]</span></th>
+              <td><span class="t1-value" role="img" aria-label="Image query" title="Image query"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-image"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Reference with direct visual correspondence" title="Reference with direct visual correspondence"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-half"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Limited temporal localization" title="Limited temporal localization"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-half"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Spatial localization" title="Spatial localization"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No joint output" title="No joint output"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+            </tr>
+            <tr>
+              <th scope="row">VGD-Agg <span class="t1-cite" title="ID-VTG: Image-Disambiguated Video Temporal Grounding (2026)">[70]</span></th>
+              <td><span class="t1-value" role="img" aria-label="Image and text query" title="Image and text query"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-image"/></svg><span>+</span><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-text"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Reference with direct visual correspondence" title="Reference with direct visual correspondence"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-half"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Event interval" title="Event interval"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No spatial output" title="No spatial output"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No joint output" title="No joint output"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr class="t1-band"><th scope="rowgroup" colspan="6">VLM-based Grounding Methods</th></tr>
+            <tr>
+              <th scope="row">LLaVA-ST <span class="t1-cite" title="Llava-st: A multimodal large language model for fine-grained spatial-temporal understanding (2025)">[28]</span></th>
+              <td><span class="t1-value" role="img" aria-label="Text query" title="Text query"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-text"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No visual reference" title="No visual reference"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Event interval" title="Event interval"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Spatial localization" title="Spatial localization"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Time and location in one output sequence" title="Time and location in one output sequence"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+            </tr>
+            <tr>
+              <th scope="row">SpaceVLLM <span class="t1-cite" title="Spacevllm: Endowing multimodal large language model with spatio-temporal video grounding capability (2026)">[54]</span></th>
+              <td><span class="t1-value" role="img" aria-label="Text query" title="Text query"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-text"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No visual reference" title="No visual reference"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Event interval" title="Event interval"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Spatial localization" title="Spatial localization"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No joint output" title="No joint output"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+            </tr>
+            <tr>
+              <th scope="row">VideoChat-R1 <span class="t1-cite" title="VideoChat-R1: Enhancing Spatio-Temporal Perception via Reinforcement Fine-Tuning (2025)">[29]</span></th>
+              <td><span class="t1-value" role="img" aria-label="Text query" title="Text query"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-text"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No visual reference" title="No visual reference"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Event interval" title="Event interval"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Spatial localization" title="Spatial localization"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No joint output" title="No joint output"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+            </tr>
+            <tr>
+              <th scope="row">Video-Locator <span class="t1-cite" title="Identity-text video corpus grounding (2025)">[21]</span></th>
+              <td><span class="t1-value" role="img" aria-label="Image and text query" title="Image and text query"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-image"/></svg><span>+</span><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-text"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Reference with direct visual correspondence" title="Reference with direct visual correspondence"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-half"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Event interval" title="Event interval"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No spatial output" title="No spatial output"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No joint output" title="No joint output"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+            </tr>
+            <tr>
+              <th scope="row">OISA <span class="t1-cite" title="Towards omnimodal expressions and reasoning in referring audio-visual segmentation (2025)">[63]</span></th>
+              <td><span class="t1-value" role="img" aria-label="Image and text query" title="Image and text query"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-image"/></svg><span>+</span><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-text"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Pixel-disjoint visual reference" title="Pixel-disjoint visual reference"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No temporal output" title="No temporal output"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Spatial localization" title="Spatial localization"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No joint output" title="No joint output"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+            </tr>
+            <tr>
+              <th scope="row">STVG-o1 <span class="t1-cite" title="Thinking with bounding boxes: Enhancing spatio-temporal video grounding via reinforcement fine-tuning (2025)">[17]</span></th>
+              <td><span class="t1-value" role="img" aria-label="Text query" title="Text query"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-text"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No visual reference" title="No visual reference"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Event interval" title="Event interval"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Spatial localization" title="Spatial localization"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Time and location in one output sequence" title="Time and location in one output sequence"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+            </tr>
+            <tr>
+              <th scope="row">TimeLens <span class="t1-cite" title="Timelens: Rethinking video temporal grounding with multimodal llms (2026)">[66]</span></th>
+              <td><span class="t1-value" role="img" aria-label="Text query" title="Text query"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-text"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No visual reference" title="No visual reference"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Event interval" title="Event interval"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No spatial output" title="No spatial output"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No joint output" title="No joint output"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+            </tr>
+            <tr>
+              <th scope="row">Molmo2 <span class="t1-cite" title="Molmo2: Open weights and data for vision-language models with video understanding and grounding (2026)">[6]</span></th>
+              <td><span class="t1-value" role="img" aria-label="Text query" title="Text query"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-text"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No visual reference" title="No visual reference"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Limited temporal localization" title="Limited temporal localization"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-half"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Spatial localization" title="Spatial localization"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="No joint output" title="No joint output"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-zero"/></svg></span></td>
+            </tr>
+          </tbody>
+          <tbody class="t1-ours">
+            <tr>
+              <th scope="row">VRef-STG <span>(Ours)</span></th>
+              <td><span class="t1-value" role="img" aria-label="Image and text query" title="Image and text query"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-image"/></svg><span>+</span><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-text"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Pixel-disjoint visual reference" title="Pixel-disjoint visual reference"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Event interval" title="Event interval"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Spatial localization" title="Spatial localization"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+              <td><span class="t1-value" role="img" aria-label="Time and location in one output sequence" title="Time and location in one output sequence"><svg class="t1-icon" viewBox="0 0 72 72" aria-hidden="true"><use href="#t1-full"/></svg></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <dl id="t1-defs">
+        <div><dt>V-Ref</dt><dd>Full support allows pixel-disjoint visual references. Partial support requires direct visual correspondence, as with a crop from the same recording.</dd></div>
+        <div><dt>TG</dt><dd>Full temporal grounding finds the start and end of an event. Partial grounding may identify only its last occurrence.</dd></div>
+        <div><dt>SG</dt><dd>Spatial grounding locates the target in the frame.</dd></div>
+        <div><dt>Joint</dt><dd>One output sequence gives both the time interval and the spatial locations for the same query.</dd></div>
+      </dl>
+    </section>
   </section>
 
   <section id="demos" class="band">
@@ -992,7 +1208,7 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
         enter.unobserve(entry.target);
       }
     }, {threshold:.06});
-    $$(".paper-figure, .split, .highlights, .case-switch, .cite-head").forEach(el => enter.observe(el));
+    $$(".paper-figure, .split, .comparison, .highlights, .case-switch, .cite-head").forEach(el => enter.observe(el));
   }
 
   // Hero excerpt: only the real-time part of the first clip, from source 99.8 to 119.8 s.
