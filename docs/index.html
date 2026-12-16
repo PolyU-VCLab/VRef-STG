@@ -39,7 +39,7 @@ img,video {display:block;max-width:100%;height:auto}
 .i-out {width:.91em;height:.91em}
 .mast {position:sticky;top:0;z-index:9;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
 .read-progress {position:absolute;inset:auto 0 -1px;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
-.bar,.brand,nav,nav a,.button,.resources a,.upcoming,.quick,.eyebrow,.jump,.copy {display:flex;align-items:center}
+.bar,.brand,nav,nav a,.button,.resources a,.quick,.eyebrow,.jump,.copy {display:flex;align-items:center}
 .bar {height:76px;gap:clamp(24px,3vw,60px)}
 .brand {gap:16px;margin-right:auto}
 .brand img:first-child {width:185px}
@@ -103,12 +103,10 @@ sup {color:var(--accent);font-size:.67em;font-weight:550;line-height:0}
 .transport input::-webkit-slider-thumb {appearance:none;background:white;width:10px;height:10px;border-radius:50%}
 .transport input::-moz-range-thumb {background:white;width:10px;height:10px;border-radius:50%;border:none}
 .resources {display:flex;align-items:center;justify-content:space-around;gap:13px;border-block:1px solid var(--line);background:#ffffff88;padding:17px 0}
-.resources a,.upcoming {font-size:14px;gap:10px;font-weight:550;padding:9px 0}
+.resources a {font-size:14px;gap:10px;font-weight:550;padding:9px 0}
 .resources a>.ico:first-child {color:var(--accent);width:19px;height:19px}
 .resources .i-out {transition:transform .2s;color:var(--fine)}
 .resources a:hover .i-out {transform:translate(2px,-2px);color:inherit}
-.upcoming {color:var(--fine)}
-.upcoming small {font-size:11px;font-weight:450;color:var(--fine);margin-left:-4px}
 
 /* Article */
 .chapter {padding-block:clamp(64px,7vw,100px)}
@@ -364,7 +362,7 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
   .affils {font-size:13px;gap:2px 8px}
   .authors {gap:3px 11px}
   .subtitle {text-wrap:balance}
-  .resources a,.upcoming {gap:7px;font-size:13px}
+  .resources a {gap:7px;font-size:13px}
 }
 @media (max-width:975px) {
   .bar {height:65px;gap:12px}
@@ -385,7 +383,10 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
   .question {font-size:14px}
   .transport {font-size:10px;gap:6px;padding:34px 4% 10px 31%}
   .transport button {height:30px;width:30px}
-  .upcoming {display:none}
+  .resources {display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+  .resources a {padding-block:12px}
+  .resources a:nth-child(odd) {justify-self:end}
+  .resources a.paper {grid-column:1 / -1;justify-self:stretch;justify-content:center;border-bottom:1px solid var(--line);padding-top:3px;margin-bottom:6px}
   .case-switch {gap:8px}
   .case-switch button {gap:6px;font-size:13px;padding-right:12px}
   .case-copy .mono {font-size:10px}
@@ -435,9 +436,6 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
   .modes button {font-size:13px;padding:9px 13px}
   table {font-size:13px}
   td,th {padding:9px 10px}
-  .resources {display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-  .resources a {padding-block:12px}
-  .resources a:nth-child(odd) {justify-self:end}
   .resources a>.ico:first-child {width:16px;height:16px}
   .toolbar {gap:12px}
 }
@@ -640,8 +638,7 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
       </figure>
     </div>
     <div class="wrap resources" aria-label="Paper, datasets and model weights">
-      <!-- TODO: set ARXIV_URL when available -->
-      <span class="upcoming" title="arXiv link coming soon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6M9 16h6"/></svg>Paper <small>Coming soon</small></span>
+      <a class="paper" href="https://arxiv.org/abs/2612.20330" target="_blank" rel="noopener" title="VRef-STG on arXiv · 2612.20330"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6M9 16h6"/></svg>Paper (arXiv) <svg class="ico i-out" aria-hidden="true" viewBox="0 0 24 24"><use href="#out"/></svg></a>
       <a href="https://www.modelscope.cn/datasets/naptmn/VRef-STG-55K" target="_blank" rel="noopener"><svg class="ico i-dataset" aria-hidden="true" viewBox="0 0 24 24"><use href="#dataset"/></svg> VRef-STG-55K <svg class="ico i-out" aria-hidden="true" viewBox="0 0 24 24"><use href="#out"/></svg></a>
       <a href="https://www.modelscope.cn/datasets/naptmn/VRef-STG-Bench" target="_blank" rel="noopener"><svg class="ico i-dataset" aria-hidden="true" viewBox="0 0 24 24"><use href="#dataset"/></svg> VRef-STG-Bench <svg class="ico i-out" aria-hidden="true" viewBox="0 0 24 24"><use href="#out"/></svg></a>
       <a href="https://www.modelscope.cn/models/naptmn/VRef-STG-Qwen3.5-9B" target="_blank" rel="noopener"><svg class="ico i-cube" aria-hidden="true" viewBox="0 0 24 24"><use href="#cube"/></svg> VRef-STG 9B <svg class="ico i-out" aria-hidden="true" viewBox="0 0 24 24"><use href="#out"/></svg></a>
@@ -1134,8 +1131,9 @@ footer a[href="#top"] {text-decoration:none;color:var(--accent);font-weight:600}
       <pre id="bibtex">@article{wang2026vrefstg,
   title={VRef-STG: Precise Spatio-Temporal Grounding with Visual Reference},
   author={Wang, Zeqing and Wei, Xinyu and Liu, Xuyang and Wang, Shihao and Cen, Kangrui and Li, Bairui and Zhang, Lei},
+  journal={arXiv preprint arXiv:2612.20330},
   year={2026},
-  note={Preprint}
+  url={https://arxiv.org/abs/2612.20330}
 }</pre>
     </div>
   </section>
