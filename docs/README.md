@@ -1,82 +1,29 @@
-# VRef-STG Project Page
+# VRef-STG project page
 
-Static homepage for **VRef-STG: Precise Spatio-Temporal Grounding with Visual Reference**.
-Deployable with GitHub Pages (project site or `/docs` folder).
+[Project page](https://polyu-vclab.github.io/VRef-STG/) · [Paper](https://arxiv.org/abs/2612.20330) · [Code and checkpoints](../README.md)
 
-## Contents
+The project page runs from the `docs/` directory of [PolyU-VCLab/VRef-STG](https://github.com/PolyU-VCLab/VRef-STG) on GitHub Pages.
 
-- `index.html` — project page
-- `static/` — CSS, JS, images, and compressed demo case videos
-- `.nojekyll` — lets GitHub Pages serve paths starting with `_` / skip Jekyll processing
+- [Video demos](https://polyu-vclab.github.io/VRef-STG/#demos) pair four reference images with clips and predictions on the original video timelines.
+- [Benchmark results](https://polyu-vclab.github.io/VRef-STG/#results) compare models on VRef-STG-Bench.
+- [OmniCompass-VL](https://polyu-vclab.github.io/VRef-STG/#omnicompass) shows how temporal and spatial grounding change with the frame budget.
 
-## Update the arXiv link
+## Preview locally
 
-Search `index.html` for:
-
-```html
-<!-- TODO: set ARXIV_URL when available -->
-```
-
-Then:
-
-1. Replace the disabled **Paper (coming soon)** button with an active link to the arXiv abs/PDF page.
-2. Optionally add `eprint` / `url` fields to the BibTeX block (also marked with a TODO).
-
-## Optional full demo video
-
-The official 1080p demo was not bundled here (transfer optional). To add it:
-
-1. Transcode to H.264 yuv420p +faststart (keep well under 100&nbsp;MB).
-2. Place it at `static/videos/demo.mp4` (and an optional `demo-poster.jpg`).
-3. Uncomment / add a **Demo** section above **Qualitative Cases** in `index.html`.
-
-## Deploy as a standalone GitHub Pages repo
+Run this command from the repository root, then open [http://localhost:8000/](http://localhost:8000/).
 
 ```bash
-# from this folder
-git init
-git add .
-git commit -m "Add VRef-STG project page"
-# create repo e.g. VRef-STG-project-page, then:
-git branch -M main
-git remote add origin git@github.com:Zeqing-Wang/VRef-STG-project-page.git
-git push -u origin main
+python3 -m http.server 8000 --directory docs
 ```
 
-In the repo **Settings → Pages**:
+## Source files
 
-- Source: **Deploy from a branch**
-- Branch: `main` / root (or `gh-pages` if you prefer)
+| Path | Contents |
+| :--- | :--- |
+| [index.html](index.html) | Page content, styles, comparison tables, interactive charts and BibTeX |
+| [static/js/index.js](static/js/index.js) | Page interactions |
+| [static/images/](static/images/) | Paper figures, reference images and logos |
+| [static/videos/](static/videos/) | Four edited demo clips and their posters |
+| [.nojekyll](.nojekyll) | Serves the static site without Jekyll processing |
 
-Site URL will be:
-
-`https://zeqing-wang.github.io/VRef-STG-project-page/`
-
-All asset paths are relative, so a project-pages subpath works.
-
-## Deploy as `/docs` in the code repo
-
-Copy this folder’s contents into `docs/` of [VRef-STG](https://github.com/Zeqing-Wang/VRef-STG):
-
-```bash
-cp -R index.html static .nojekyll README.md /path/to/VRef-STG/docs/
-```
-
-Then enable Pages with source branch `main` and folder `/docs`.
-
-Site URL:
-
-`https://zeqing-wang.github.io/VRef-STG/`
-
-## Local preview
-
-```bash
-python3 -m http.server 8000 --directory .
-# open http://localhost:8000
-```
-
-## Notes
-
-- Case videos are re-encoded H.264 for browser playback.
-- Paper figures are cropped from the preprint PDF. Table 2 is rendered as HTML from the paper values (citations omitted).
-- No analytics or third-party trackers are included.
+The clips speed up portions of the source videos. Keep the source-time mappings in sync with the clips when editing the demos.
